@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenViking 上传命令",
+    "description": "新增 /ov 斜杠命令：把当前会话作为归档上传到 OpenViking，然后删除本地会话。用 /ov keep 只上传不删除。需要可访问的 OpenViking 服务；删除一步依赖 archive-manager 插件。",
+    "detail": "docs/DETAIL.md"
+  }
+}

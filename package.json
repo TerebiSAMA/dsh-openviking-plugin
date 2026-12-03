@@ -1,7 +1,7 @@
 {
   "name": "@openviking/dsh-openviking-settings",
-  "version": "0.1.0",
-  "description": "Adds an OpenViking status page to the DeepSeek Harness Settings dialog: connection, service health, memory and session counts, capture settings and a redacted server configuration. Requires a deployed OpenViking service — the page only shows live data after OpenViking is running and configured.",
+  "version": "0.2.0",
+  "description": "DSH 插件：在设置页查看 OpenViking 连接、服务健康、记忆与会话计数、任务中心，并一键修复失败任务。需先部署 OpenViking 服务。",
   "icon": "./icon.svg",
   "license": "MIT",
   "type": "module",
@@ -47,7 +47,13 @@
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-connection"
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-session"
       ]
     }
   },

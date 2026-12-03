@@ -4,7 +4,7 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| `index.js` | 宿主半（Host half）：解析连接配置、探测服务端、注册 `POST /api/openviking/status` |
+| `index.js` | 宿主半（Host half）：解析连接配置、探测服务端、注册 `POST /api/openviking/status` 与 `POST /api/openviking/tasks/repair` |
 | `client.js` | 浏览器半（Browser half）：由 `src/client.tsx` 打包而来，**不要手改** |
 | `src/client.tsx` | 浏览器半源码 |
 | `src/locales.ts`、`src/styles.ts` | 文案与样式 |
@@ -41,7 +41,7 @@ npm pack
 ## 发布到 GitHub
 
 ```sh
-git tag v0.1.0 && git push --tags
+git tag v0.2.0 && git push --tags
 ```
 
 仓库需要打上 **`dsh-plugin`** 主题标签，才会出现在 <https://github.com/topics/dsh-plugin>
@@ -61,7 +61,7 @@ DSH 的插件市场读取一份 **格式 1** 的索引 JSON，由
   "metadata": { "category": "memory", "keywords": ["dsh", "dsh-plugin"], "labels": ["requires-openviking"], "sortKeys": {} },
   "versions": [
     {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "publishTimestamp": 1760000000,
       "source": { "type": "git", "url": "https://github.com/TerebiSAMA/dsh-openviking-settings.git", "commit": "<40 位 commit SHA>" },
       "engines": {}

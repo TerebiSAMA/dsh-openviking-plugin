@@ -1,6 +1,6 @@
 # OpenViking Status for DSH
 
-Adds an **OpenViking status** page to the DeepSeek Harness (DSH) Settings dialog: connection state, service health, memory and session counts, the auto-capture switch, and a redacted server configuration.
+Adds an **OpenViking status** page to the DeepSeek Harness (DSH) Settings dialog: connection state, service health, memory and session counts, the background **task center** (with one-click repair for failed tasks), the auto-capture switch, and a redacted server configuration.
 
 中文说明见 [README.md](./README.md)
 
@@ -62,10 +62,39 @@ appears in the Settings sidebar.
 | Memory items | `GET /api/v1/stats/memories` | Memory-store count, not the vector count |
 | Sessions | `GET /api/v1/sessions` | Total, changed within the last hour, last modification time |
 | Queue | `GET /api/v1/observer/queue` | Pending / In Progress / Processed |
+| Task center | `GET /api/v1/tasks?limit=100` | Total, by status and by type, latest activity |
+| One-click repair | `POST /api/openviking/tasks/repair` → `GET /api/v1/sessions/{id}` + `POST /api/v1/sessions/{id}/commit` | Replays failed tasks that can be retried; see below |
 | Local write-back backlog | `~/.openviking/pending/*.json` | Entries left over from failed writes |
 | Auto-capture switch | `OPENVIKING_AUTO_CAPTURE` → `plugin` section of `ovcli.conf` → default on | Same keys as the memory plugin |
 
 Server memory usage has no public endpoint, so the page does not show it.
+
+## Task center and one-click repair
+
+The **Task center** tab shows the OpenViking background tasks (`session_commit`, `content_write`, …):
+total, active, failed, unresolved and latest activity, plus the distribution by status and by type. Status and
+type share one row; the **One-click repair** panel spans a full row below them and handles failed tasks.
+
+The status panel uses two different failure counts:
+
+- **Failed**: the recorded total of failed tasks (a cumulative figure; a repair never deletes task records);
+- **Unresolved**: how many of them still need a repair or a manual fix. Failures already covered by a later
+  commit (`last_commit_at` later than the task) or with nothing pending (`pending_tokens = 0`) are not counted.
+
+So the number can stay the same before and after a repair — that means those failures were already consumed
+by later commits.
+
+**One-click repair** only performs safe, replayable actions:
+
+1. the session was committed successfully after the failed task (`last_commit_at` later than the
+   task's `updated_at`) → marked "covered by a later commit", not replayed;
+2. the session has nothing pending (`pending_tokens = 0`) → marked "nothing to submit", not replayed;
+3. any other `session_commit` task → the session is committed again
+   (`POST /api/v1/sessions/{id}/commit`) and the new task id is reported;
+4. other task types, or tasks without a replayable session id → marked "not repairable".
+
+Repair requests are issued by the host process; the API key never reaches the renderer. The page
+refreshes automatically after a repair.
 
 ## Privacy
 

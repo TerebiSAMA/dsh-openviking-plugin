@@ -3,3 +3,8 @@ tools/node_modules/
 *.tgz
 *.log
 .DS_Store
+
+# 本地调试输出（不发布）
+check*.txt
+out.txt
+err.txt

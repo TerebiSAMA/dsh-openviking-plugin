@@ -2987,35 +2987,19 @@ window.__ModuleLoader__.load({
         "openviking-settings: section icon"
       );
     }
-    function OpenVikingIcon({ size = 16, active = false, className }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("svg", { className, width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-          "path",
-          {
-            d: "M12 3c3.6 0 6.5 2.5 6.5 5.6 0 1.7-.8 3.2-2 4.3v4.3a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-4.3a5.4 5.4 0 0 1-2-4.3C5.5 5.5 8.4 3 12 3Z",
-            className: "ov-iconHelmet",
-            stroke: active ? "currentColor" : "var(--dsw-alias-label-secondary)",
-            strokeWidth: "1.5",
-            strokeLinejoin: "round"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: "M12 8.2v6.4M9.6 10.4h4.8M9.6 13.2h4.8", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" })
-      ] });
+    var OV_MARK_MICRO = "M19 84H31L70 16.45H65.5ZM37 84 76 16.45V84Z";
+    var OV_MARK_SMALL = "M20.5 84H31L70 16.45H67ZM37 84 76 16.45V84Z";
+    var OV_MARK_MASTER = "M22 84H31L70 16.45H68.5ZM37 84 76 16.45V84Z";
+    function openVikingMarkPath(size) {
+      if (size <= 23) return OV_MARK_MICRO;
+      if (size < 64) return OV_MARK_SMALL;
+      return OV_MARK_MASTER;
     }
     function OpenVikingLogo({ size = 18, className }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("svg", { className, width: size, height: size, viewBox: "0 0 64 64", fill: "none", "aria-hidden": "true", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "2", y: "2", width: "60", height: "60", rx: "14", fill: "#2f6f4f" }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-          "path",
-          {
-            d: "M32 13c7.2 0 13 4.6 13 10.3 0 3.1-1.4 5.9-3.7 7.8v8.1a4 4 0 0 1-4 4H26.7a4 4 0 0 1-4-4v-8.1a10 10 0 0 1-3.7-7.8C19 17.6 24.8 13 32 13Z",
-            stroke: "#e8f5ee",
-            strokeWidth: "3",
-            strokeLinejoin: "round"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: "M26.5 22.5h11M26.5 27.5h11M26.5 32.5h7", stroke: "#e8f5ee", strokeWidth: "3", strokeLinecap: "round" })
-      ] });
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("svg", { className, width: size, height: size, viewBox: "0 0 100 100", fill: "currentColor", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: openVikingMarkPath(size) }) });
+    }
+    function OpenVikingIcon({ size = 16, className }) {
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(OpenVikingLogo, { size, className });
     }
     function openOvPanel(ctx) {
       const right = ctx?.sidebarRight;

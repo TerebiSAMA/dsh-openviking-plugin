@@ -7,8 +7,17 @@
  */
 
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { click, flush, loadPlugin, mountComponent, renderSlot, wait } from './harness.mjs'
 import { makeStatus, session as sessionFixture, status as statusFixture } from './fixtures.mjs'
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+/** OpenViking 官方 LOGO（mark E，PR #5743）三档光学路径（100×100 网格）。 */
+const OV_MARK_MICRO = 'M19 84H31L70 16.45H65.5ZM37 84 76 16.45V84Z'
+const OV_MARK_SMALL = 'M20.5 84H31L70 16.45H67ZM37 84 76 16.45V84Z'
+const OV_MARK_MASTER = 'M22 84H31L70 16.45H68.5ZM37 84 76 16.45V84Z'
 
 /** 取元素文本。 */
 const textOf = (node) => node?.textContent ?? ''
@@ -229,8 +238,11 @@ export const checks = {
     assert.ok(nav.container.querySelector('.ovnav-icon') !== null, 'nav icon renders')
     const navSvg = nav.container.querySelector('.ovnav-icon svg')
     assert.ok(
-      navSvg?.getAttribute('viewBox') === '0 0 64 64' && navSvg?.querySelector('rect')?.getAttribute('fill') === '#2f6f4f',
-      'nav icon uses openviking logo',
+      navSvg?.getAttribute('viewBox') === '0 0 100 100' &&
+        navSvg?.getAttribute('fill') === 'currentColor' &&
+        navSvg?.querySelector('rect') === null &&
+        navSvg?.querySelector('path')?.getAttribute('d') === OV_MARK_MICRO,
+      'nav icon uses official openviking logo',
     )
     assert.ok(
       navSvg?.getAttribute('width') === '18' && navSvg?.getAttribute('height') === '18',
@@ -1063,5 +1075,55 @@ export const checks = {
     for (const symbol of ['OpenVikingView', 'SyncButton', 'SyncProgress', 'CommitProgress', 'useOvSync', 'useOvStatus', 'ovview-root', 'ovsync-progress', 'SessionStatusCard', 'ovview-open', 'body.ovview-open']) {
       assert.equal(source.includes(symbol), false, `legacy symbol still in bundle: ${symbol}`)
     }
+  },
+
+  async 'p12 all logos use official openviking mark'(env) {
+    await loadPlugin(env)
+
+    // 1. 设置页导航图标（16px -> Micro）
+    const settingsIconEntry = findSlot(env, 'settings.section.icon', 'openviking')
+    assert.ok(settingsIconEntry?.component, 'p12 settings.section.icon registered')
+    const settingsIcon = await renderComponentSettled(env, settingsIconEntry.component, { size: 16, active: false }, 0)
+    const settingsSvg = requireElement(settingsIcon.container, 'svg', 'p12 settings icon svg')
+    assert.equal(settingsSvg.getAttribute('viewBox'), '0 0 100 100', 'p12 settings icon viewBox')
+    assert.equal(settingsSvg.getAttribute('width'), '16', 'p12 settings icon width')
+    assert.equal(settingsSvg.getAttribute('height'), '16', 'p12 settings icon height')
+    assert.equal(settingsSvg.getAttribute('fill'), 'currentColor', 'p12 settings icon uses currentColor')
+    assert.equal(settingsSvg.querySelector('.ov-iconHelmet'), null, 'p12 settings icon removed legacy helmet')
+    assert.equal(settingsSvg.querySelector('path')?.getAttribute('d'), OV_MARK_MICRO, 'p12 settings icon uses official micro mark')
+    settingsIcon.unmount()
+
+    // 2. 右侧栏引导图标（测试 24px -> Small、64px -> Master 光学尺寸切换）
+    const guideIcon = env.rightTabs[0]?.guide?.[0]?.icon
+    assert.equal(typeof guideIcon, 'function', 'p12 right tab guide icon registered')
+    const guideSmall = await renderComponentSettled(env, guideIcon, { size: 24 }, 0)
+    const guideSmallSvg = requireElement(guideSmall.container, 'svg', 'p12 guide icon 24px svg')
+    assert.equal(guideSmallSvg.getAttribute('viewBox'), '0 0 100 100', 'p12 guide icon viewBox')
+    assert.equal(guideSmallSvg.querySelector('path')?.getAttribute('d'), OV_MARK_SMALL, 'p12 guide icon 24px uses small mark')
+    guideSmall.unmount()
+
+    const guideMaster = await renderComponentSettled(env, guideIcon, { size: 64 }, 0)
+    const guideMasterSvg = requireElement(guideMaster.container, 'svg', 'p12 guide icon 64px svg')
+    assert.equal(guideMasterSvg.querySelector('path')?.getAttribute('d'), OV_MARK_MASTER, 'p12 guide icon 64px uses master mark')
+    guideMaster.unmount()
+
+    // 3. 左侧栏图标（18px -> Micro）
+    const navEntry = findSlot(env, 'sidebar.panellist', 'openviking')
+    assert.ok(navEntry?.component, 'p12 sidebar.panellist registered')
+    const nav = await renderComponentSettled(env, navEntry.component, { size: 18, active: true }, 0)
+    const navSvg = requireElement(nav.container, '.ovnav-icon svg', 'p12 nav icon svg')
+    assert.equal(navSvg.getAttribute('viewBox'), '0 0 100 100', 'p12 nav icon viewBox')
+    assert.equal(navSvg.getAttribute('fill'), 'currentColor', 'p12 nav icon fill')
+    assert.equal(navSvg.querySelector('rect'), null, 'p12 nav icon has no legacy green tile')
+    assert.equal(navSvg.querySelector('path')?.getAttribute('d'), OV_MARK_MICRO, 'p12 nav icon uses micro mark')
+    nav.unmount()
+
+    // 4. 插件清单图标 icon.svg（与官方 @openviking/dsh-memory-plugin/icon.svg 同款 mark E）
+    const iconSvgText = fs.readFileSync(path.join(REPO_ROOT, 'icon.svg'), 'utf8')
+    assert.ok(iconSvgText.includes(OV_MARK_SMALL), 'p12 icon.svg contains official mark E path')
+    assert.ok(iconSvgText.includes('viewBox="0 0 24 24"'), 'p12 icon.svg uses 24x24 viewBox')
+    assert.ok(iconSvgText.includes('#07090D') && iconSvgText.includes('#F2F4F6'), 'p12 icon.svg supports light and dark official colors')
+    assert.equal(iconSvgText.includes('#2f6f4f'), false, 'p12 icon.svg removed legacy green color')
+    assert.equal(iconSvgText.includes('<rect'), false, 'p12 icon.svg removed legacy rect')
   },
 }

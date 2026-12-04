@@ -238,44 +238,39 @@ export function apply(ctx: any): void {
 }
 
 /**
- * 设置面板里的 OpenViking 导航图标。
- * @param props - 图标尺寸与选中态。
- * @returns 图标元素。
+ * OpenViking 官方品牌标识（mark E，volcengine/OpenViking PR #5743）三档光学尺寸路径（100×100 网格）。
+ * 小尺寸（≤23px）适当加粗左斜杠防止发虚，中等尺寸（24–63px）与大图（≥64px）按官方规范切换。
  */
-function OpenVikingIcon({ size = 16, active = false, className }: { size?: number; active?: boolean; className?: string }): React.ReactNode {
-  return (
-    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 3c3.6 0 6.5 2.5 6.5 5.6 0 1.7-.8 3.2-2 4.3v4.3a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-4.3a5.4 5.4 0 0 1-2-4.3C5.5 5.5 8.4 3 12 3Z"
-        className="ov-iconHelmet"
-        stroke={active ? 'currentColor' : 'var(--dsw-alias-label-secondary)'}
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path d="M12 8.2v6.4M9.6 10.4h4.8M9.6 13.2h4.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  )
+const OV_MARK_MICRO = 'M19 84H31L70 16.45H65.5ZM37 84 76 16.45V84Z'
+const OV_MARK_SMALL = 'M20.5 84H31L70 16.45H67ZM37 84 76 16.45V84Z'
+const OV_MARK_MASTER = 'M22 84H31L70 16.45H68.5ZM37 84 76 16.45V84Z'
+
+function openVikingMarkPath(size: number): string {
+  if (size <= 23) return OV_MARK_MICRO
+  if (size < 64) return OV_MARK_SMALL
+  return OV_MARK_MASTER
 }
 
 /**
- * OpenViking 品牌标识（与插件 `icon.svg` 同一图形）。
- * 图形在 64×64 视框内上下左右对称，因此和右侧文字天然居中对齐。
+ * OpenViking 官方品牌标识（mark E），使用 currentColor 自动适配宿主明暗主题与选中态。
  * @param props - 尺寸与类名。
  * @returns 标识节点。
  */
 function OpenVikingLogo({ size = 18, className }: { size?: number; className?: string }): React.ReactNode {
   return (
-    <svg className={className} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect x="2" y="2" width="60" height="60" rx="14" fill="#2f6f4f" />
-      <path
-        d="M32 13c7.2 0 13 4.6 13 10.3 0 3.1-1.4 5.9-3.7 7.8v8.1a4 4 0 0 1-4 4H26.7a4 4 0 0 1-4-4v-8.1a10 10 0 0 1-3.7-7.8C19 17.6 24.8 13 32 13Z"
-        stroke="#e8f5ee"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path d="M26.5 22.5h11M26.5 27.5h11M26.5 32.5h7" stroke="#e8f5ee" strokeWidth="3" strokeLinecap="round" />
+    <svg className={className} width={size} height={size} viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+      <path d={openVikingMarkPath(size)} />
     </svg>
   )
+}
+
+/**
+ * 设置面板与右栏引导使用的 OpenViking 官方图标。
+ * @param props - 图标尺寸、选中态与类名。
+ * @returns 图标元素。
+ */
+function OpenVikingIcon({ size = 16, className }: { size?: number; active?: boolean; className?: string }): React.ReactNode {
+  return <OpenVikingLogo size={size} className={className} />
 }
 
 

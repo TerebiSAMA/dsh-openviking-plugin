@@ -10,7 +10,7 @@
  */
 
 import * as React from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   Button,
   DisclosureRow,
@@ -21,15 +21,31 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import { de, en, es, fr, ja, pt, ru, zh } from './locales.ts'
 import { PAGE_CSS } from './styles.ts'
+import type {
+  OvRepair,
+  OvStatus,
+  OvSurfaceProps,
+  OvSyncTone,
+  OvTranslate,
+} from './ovTypes.ts'
+import {
+  FLOW_STEP_ORDER,
+  flowStepOf,
+  pickError,
+  stageText,
+  syncLabel,
+  syncTone,
+} from './ovFormat.ts'
+import { OvMeter, OvStageTrail, OvStatusDot } from './progress.tsx'
+import { ovStore, useOvStore, useSessionSync, type SessionSnapshot } from './ovStore.ts'
 
 /** 字典命名空间。 */
 const NS = 'settings.openviking'
 
-/** 需要的浏览器服务。uiSession 用于右侧栏自己取当前会话（该插槽不保证传 sessionId）。 */
-export const inject = ['slots', 'locale', 'connection', 'uiSession', 'sidebarRightTabs']
-
-/** 宿主状态路由（Connection 的 endpoint 不带前导斜杠）。 */
-const STATUS_ENDPOINT = 'openviking/status'
+/** 需要的浏览器服务。uiSession 用于右侧栏自己取当前会话（该插槽不保证传 sessionId）；
+ * layout 用于在全局面板里把主栏切回会话界面（否则右侧栏没有挂载的会话，openTab 会抛错）。
+ */
+export const inject = ['slots', 'locale', 'connection', 'uiSession', 'sidebarRightTabs', 'sidebarRight', 'layout']
 
 /** 宿主任务修复路由。 */
 const REPAIR_ENDPOINT = 'openviking/tasks/repair'
@@ -39,125 +55,16 @@ const SYNC_ENDPOINT = 'openviking/session'
 
 type TabKey = 'overview' | 'capture' | 'memory' | 'tasks' | 'components' | 'studio'
 
-/** 一个后台任务。 */
-type OvTask = {
-  taskId: string
-  type: string
-  status: string
-  stage: string
-  resourceId: string
-  createdAt: string
-  updatedAt: string
-  durationSeconds: number | null
-  error: string
-  cause: string
-  disposition?: string
-}
-
-/** 任务中心概况。 */
-type OvTasks = {
-  error: string
-  limit: number
-  counts: {
-    total: number
-    pending: number
-    running: number
-    cancelling: number
-    completed: number
-    failed: number
-    cancelled: number
-    unresolved?: number
-    unknown?: number
-  }
-  byType: Record<string, number>
-  recent: OvTask[]
-  failed: OvTask[]
-  latestAt: string
-}
-
-/** 单个任务的修复结果。 */
-type OvRepairItem = {
-  taskId: string
-  type?: string
-  action: string
-  ok: boolean
-  message: string
-  newTaskId?: string
-}
-
-/** 一键修复的汇总结果。 */
-type OvRepair = {
-  ok: boolean
-  error?: string
-  checkedAt?: string
-  requested?: number
-  retried?: number
-  covered?: number
-  empty?: number
-  failed?: number
-  results: OvRepairItem[]
-}
-
-type OvStatus = {
-  url: string
-  apiKeyMasked: string
-  apiKeyPresent: boolean
-  authMode: string
-  connected: boolean
-  version: string
-  healthStatus: string
-  healthError: string
-  ready: null | { status?: string; checks?: Record<string, { status?: string; checks?: Record<string, string> } | string> }
-  readyError: string
-  memories: null | {
-    total: number
-    byCategory: Record<string, number>
-    hotness: Record<string, number>
-    staleness: Record<string, number>
-  }
-  memoriesError: string
-  sessions: { total: number; recentCount: number; lastModified: string; recent: { sessionId: string; uri: string; modified: string }[] }
-  sessionsError: string
-  queue: { healthy: boolean; hasErrors: boolean; pending: number | null; inProgress: number | null; processed: number | null; total: number | null }
-  queueError: string
-  pendingLocal: number
-  autoCapture: { enabled: boolean; source: string }
-  captureConfig: { commitTokenThreshold: number; captureMode: string }
-  tasks: OvTasks | null
-  checkedAt: string
-}
-
-/**
- * 把浏览器侧的会话 ID 上报给宿主，落进诊断日志。
- *
- * 同步失败时最关键的一条信息是「浏览器发出来的会话 ID 是哪个」：宿主拿它找不到
- * 活着的 agent 时会直接早退，而状态快照里看不出这个区别（会话解析会兜底到
- * 「最近更新的那个会话」），所以必须单独记下来。
- *
- * @param ctx - 浏览器插件上下文。
- * @param sessionId - 浏览器当前绑定的会话 ID。
- * @param where - 上报来源（芯片 / 面板）。
- */
-function reportBinding(ctx: any, sessionId: string | undefined, where: string): void {
-  try {
-    void Promise.resolve(
-      ctx.connection.rpc.call('/api', SYNC_ENDPOINT, {
-        action: 'diag',
-        module: 'session-binding',
-        where,
-        sessionId: String(sessionId ?? ''),
-      }),
-    ).catch(() => {})
-  } catch {
-    // 上报本身不能影响插件
-  }
-}
-
 /**
  * 挂载 OpenViking 状态页。
  * @param ctx - 浏览器插件上下文。
  */
 export function apply(ctx: any): void {
+  // 全局状态仓库：一个 ctx 只有一套 status 定时器与在飞请求，所有 UI 面共享同一份快照。
+  // `apply` 可能被重复调用（插件重载/多实例），`attach` 负责重置快照、清掉旧定时器。
+  ovStore.attach(ctx)
+  ctx.effect(() => () => ovStore.dispose(), 'openviking-settings: store')
+
   const t = ctx.locale.bind(NS)
 
   // 加载自检：把注册结果回报给宿主（写 ~/.dsh/openviking-settings-diag.json）。
@@ -180,33 +87,8 @@ export function apply(ctx: any): void {
     'openviking-settings: dictionaries',
   )
 
-  // 顶部标签行里的「同步」页：显示当前对话状态，可直接提交。
-  ctx.effect(
-    () => {
-      const disposer = ctx.slots.inject('conversation.view', () => {
-        report.viewInjected = true
-        const dispose = ctx.slots.register(
-          {
-            name: 'conversation.view',
-            id: 'ovsync',
-            order: 15,
-            locale: NS,
-            label: () => t('viewOvsync'),
-          },
-          (props: any) => <OpenVikingView ctx={ctx} t={t} sessionId={props?.sessionId} />,
-        )
-        report.viewRegistered = true
-        diag()
-        return dispose
-      })
-      report.viewInjectCalled = true
-      diag()
-      return disposer
-    },
-    'openviking-settings: sync view',
-  )
-
-  // 会话标题行右侧的状态按钮：彩色圆点 + 状态，按下即提交。
+  // 会话标题行右侧的状态按钮：彩色圆点 + 状态，按下打开右侧栏操作台。
+  // 这里只读：提交统一走右侧栏的「当前会话」面板，免得在顶栏误触写记忆。
   ctx.effect(
     () => {
       const disposer = ctx.slots.inject('conversation.session.header.utilities', () => {
@@ -217,7 +99,7 @@ export function apply(ctx: any): void {
             id: 'ovsync',
             order: 10,
           },
-          (props: any) => <SyncButton ctx={ctx} t={t} sessionId={props?.sessionId} />,
+          (props: any) => <TopStatusChip ctx={ctx} t={t} sessionId={props?.sessionId} />,
         )
         report.chipRegistered = true
         diag()
@@ -230,8 +112,8 @@ export function apply(ctx: any): void {
     'openviking-settings: sync chip',
   )
 
-  // 右侧栏「OpenViking」标签：右侧栏的起始页（guide）里出现入口卡片，
-  // 点开后正文复用完整的 OpenVikingView（同步条 + 状态页签 + 当前会话状态卡）。
+  // 右侧栏「OpenViking」标签：右侧栏的起始页（guide）里出现入口卡片。
+  // 这是一个单实例标签（当前会话操作台），不允许多开，所以不声明 multiple。
   // 左侧栏不注册任何入口。
   const RIGHT_TAB_ID = 'openviking'
   ctx.effect(
@@ -241,7 +123,6 @@ export function apply(ctx: any): void {
       return ctx.sidebarRightTabs.register({
         id: RIGHT_TAB_ID,
         kind: 'openviking',
-        multiple: true,
         priority: 'builtin',
         title: () => t('sidePanel'),
         guide: [
@@ -265,7 +146,7 @@ export function apply(ctx: any): void {
         diag()
         return ctx.slots.register(
           { name: 'sidebar.right.pane.tab', key: RIGHT_TAB_ID, locale: NS },
-          (props: any) => <OpenVikingPanel ctx={ctx} t={t} sessionId={props?.sessionId} />,
+          (props: any) => <SessionPanel ctx={ctx} t={t} sessionId={props?.sessionId} />,
         )
       }),
     'openviking-settings: right tab body',
@@ -282,7 +163,7 @@ export function apply(ctx: any): void {
     'openviking-settings: right tab title',
   )
 
-  // 左侧栏「OpenViking 会话概览」：图标 + 行尾待处理数，点开后 main 区域显示概览。
+  // 左侧栏「OpenViking」：图标 + 行尾待处理数，点开后 main 区域显示全局页。
   // 注册方式照抄官方 dsh-client-ui-schedule：`main` + `key` 提供正文，`sidebar.panellist` + `id` 提供图标。
   const LEFT_PANEL_ID = 'openviking'
   ctx.effect(
@@ -292,7 +173,7 @@ export function apply(ctx: any): void {
         diag()
         return ctx.slots.register(
           { name: 'main', key: LEFT_PANEL_ID, locale: NS },
-          (props: any) => <OpenVikingOverview ctx={ctx} t={t} sessionId={props?.sessionId} />,
+          (props: any) => <GlobalPage ctx={ctx} t={t} sessionId={props?.sessionId} />,
         )
       }),
     'openviking-settings: main panel',
@@ -315,7 +196,7 @@ export function apply(ctx: any): void {
       ctx.slots.inject('sidebar.panellist.trailing', () =>
         ctx.slots.register(
           { name: 'sidebar.panellist.trailing', id: LEFT_PANEL_ID, locale: NS },
-          (props: any) => <OpenVikingNavCount ctx={ctx} t={t} wide={props?.wide} />,
+          (props: any) => <OpenVikingNavCount t={t} wide={props?.wide} />,
         ),
       ),
     'openviking-settings: sidebar entry trailing',
@@ -395,372 +276,120 @@ function OpenVikingLogo({ size = 18, className }: { size?: number; className?: s
   )
 }
 
-/** 当前会话的同步状态。 */
-type OvSyncState = {
-  ok: boolean
-  error?: string
-  sessionId?: string
-  pendingTokens?: number
-  threshold?: number
-  commitCount?: number
-  lastCommitAt?: string
-  runningTask?: { taskId: string; status: string; stage?: string; type?: string; durationSeconds?: number | null } | null
-  lastTask?: { taskId: string; status: string; cause: string; error: string; updatedAt: string } | null
-  compaction?: { state: string; at: string; error: string; condensed: number; tokens: number } | null
-  sync?: {
-    phase: string
-    at: string
-    taskId: string
-    error: string
-    cause: string
-    condensed: number
-    tokens: number
-    memories: number
-    durationSeconds: number | null
-    totalTokens: number
-    /** 正在等会话空闲（会话还在跑这一轮，压缩需要空闲状态）。 */
-    waiting?: boolean
-  } | null
-}
 
-/** 同步状态的色调。 */
-type OvSyncTone = 'idle' | 'pending' | 'running' | 'error'
-
-/** 手动提交后的任务阶段。 */
-type OvCommitPhase = 'compacting' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
-
-/** 手动提交后的任务进度。 */
-type OvCommitProgress = {
-  taskId: string
-  phase: OvCommitPhase
-  status: string
-  stage: string
-  error: string
-  cause: string
-  durationSeconds: number | null
-  totalTokens: number
-  memoriesWritten: number
-  memoriesEdited: number
-  memoriesDeleted: number
-}
-/** 把服务端任务状态映射成进度阶段。 */
-function commitPhase(status: string): OvCommitPhase {
-  const value = String(status ?? '').toLowerCase()
-  if (value === 'completed' || value === 'succeeded' || value === 'success') return 'done'
-  if (value === 'failed' || value === 'error') return 'failed'
-  if (value === 'cancelled' || value === 'canceled') return 'cancelled'
-  if (value === 'running' || value === 'processing') return 'running'
-  return 'queued'
-}
-
-/** 阶段是否已到终态。 */
-function commitFinished(phase: OvCommitPhase): boolean {
-  return phase === 'done' || phase === 'failed' || phase === 'cancelled'
-}
-/** 失败根因对应的文案键。 */
-function causeLabel(cause: string, t: (key: string) => string): string {
-  switch (cause) {
-    case 'auth':
-      return t('taskCauseAuth')
-    case 'budget':
-      return t('taskCauseBudget')
-    case 'timeout':
-      return t('taskCauseTimeout')
-    case 'cancelled':
-      return t('taskCauseCancelled')
-    case 'unknown':
-      return t('taskCauseUnknown')
-    default:
-      return t('taskCauseNone')
-  }
-}
-
-/** 把会话状态归成一个色调。 */
-function syncTone(state: OvSyncState | null): OvSyncTone {
-  // 还没拿到任何状态时按「空闲」处理：拿不到状态不等于同步失败了。
-  if (state === null || state === undefined) return 'idle'
-  if (state.ok === false) return 'error'
-  if (state.runningTask) return 'running'
-  if (state.lastTask?.status === 'failed') return 'error'
-  const pending = Number(state.pendingTokens ?? 0)
-  const threshold = Number(state.threshold ?? 0)
-  if (threshold > 0 && pending >= threshold) return 'pending'
-  return 'idle'
-}
-
-/** 把 token 数压成 K 显示。 */
-function formatTokensShort(value: number): string {
-  if (!Number.isFinite(value) || value <= 0) return '0'
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`
-  return String(Math.round(value))
-}
-
-/** 同步状态的短文案。 */
-function syncLabel(tone: OvSyncTone, state: OvSyncState | null, t: (key: string) => string): string {
-  if (tone === 'running') return t('syncSyncing')
-  if (tone === 'error') return t('syncFailed')
-  if (tone === 'pending') return `${t('syncPending')} ${formatTokensShort(Number(state?.pendingTokens ?? 0))}`
-  return t('syncIdle')
-}
 
 /**
- * 订阅当前会话的同步状态，并提供手动提交。
- * @param ctx - 浏览器插件上下文。
- * @param sessionId - 当前 DSH 会话 ID，可能为空。
- * @returns 状态、忙碌标记、提交函数与重新加载函数。
- */
-function useOvSync(ctx: any, sessionId: string | undefined) {
-  const [state, setState] = useState<OvSyncState | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [taskId, setTaskId] = useState('')
-  const [progress, setProgress] = useState<OvCommitProgress | null>(null)
-  const [compacting, setCompacting] = useState(false)
-  // 轮询失败和动作失败分开记：一次心跳请求失败只是「暂时拿不到状态」，
-  // 不该把芯片变成「同步失败」——那会让人以为同步坏了，其实同步没被触发过。
-  const [pollError, setPollError] = useState('')
-  const [actionError, setActionError] = useState('')
-
-  const hasSession = typeof sessionId === 'string' && sessionId !== ''
-  const load = useCallback(async () => {
-    if (!hasSession) return
-    try {
-      const result = await ctx.connection.rpc.call('/api', SYNC_ENDPOINT, { action: 'status', sessionId })
-      if (result?.ok === false) {
-        setPollError(String(result?.error?.message ?? 'error'))
-        return
-      }
-      setPollError('')
-      setState((result?.value ?? result) as OvSyncState)
-    } catch (cause: any) {
-      setPollError(String(cause?.message ?? cause))
-    }
-  }, [ctx.connection, sessionId, hasSession])
-
-  // 没有会话（顶栏芯片在首页时）不轮询：宿主对空 sessionId 只会答「找不到对应的 OpenViking 会话」，
-  // 每 10 秒打一次没有意义，还会把芯片误标成失败。
-  const phase = String(state?.sync?.phase ?? 'idle')
-  // 有任务在跑（或刚点了提交/压缩）时把轮询收紧到 1.5s，让进度条「即时」跟着动；
-  // 空闲时仍是 10s，避免无谓的请求。live 翻转会重建定时器并立刻拉一次，所以状态一变就刷新。
-  const live = busy || state?.runningTask != null || phase === 'compacting' || phase === 'committing'
-  useEffect(() => {
-    if (!hasSession) {
-      setState(null)
-      setPollError('')
-      setActionError('')
-      return
-    }
-    void load()
-    const timer = setInterval(() => {
-      void load()
-    }, live ? 1_500 : 10_000)
-    return () => clearInterval(timer)
-  }, [load, hasSession, live])
-
-  const commit = useCallback(async () => {
-    setBusy(true)
-    setTaskId('')
-    setProgress(null)
-    setActionError('')
-    try {
-      const result = await ctx.connection.rpc.call('/api', SYNC_ENDPOINT, { action: 'commit', sessionId })
-      if (result?.ok === false) {
-        setActionError(String(result?.error?.message ?? 'error'))
-        return
-      }
-      const value = (result?.value ?? result) as { ok: boolean; taskId?: string; error?: string }
-      if (value?.ok === false) {
-        setActionError(String(value?.error ?? 'error'))
-        return
-      }
-      const id = String(value?.taskId ?? '')
-      setTaskId(id)
-      if (id !== '') {
-        setProgress({
-          taskId: id,
-          phase: 'queued',
-          status: 'queued',
-          stage: '',
-          error: '',
-          cause: '',
-          durationSeconds: null,
-          totalTokens: 0,
-          memoriesWritten: 0,
-          memoriesEdited: 0,
-          memoriesDeleted: 0,
-        })
-      }
-      await load()
-    } catch (cause: any) {
-      setActionError(String(cause?.message ?? cause))
-    } finally {
-      setBusy(false)
-    }
-  }, [ctx.connection, sessionId, load])
-
-  // 「压缩并同步」：压缩对话，并把记忆提交给 OpenViking。
-  // 压缩本身会触发记忆插件的自动提交，所以正常情况下只产生一次抽取；
-  // 没有可压缩历史时宿主会补一次提交。
-  const sync = useCallback(async () => {
-    setCompacting(true)
-    setActionError('')
-    try {
-      const result = await ctx.connection.rpc.call('/api', SYNC_ENDPOINT, { action: 'sync', sessionId })
-      if (result?.ok === false) {
-        setActionError(String(result?.error?.message ?? 'error'))
-        return
-      }
-      const value = (result?.value ?? result) as { ok: boolean; error?: string }
-      if (value?.ok === false) {
-        setActionError(String(value?.error ?? 'error'))
-        return
-      }
-      await load()
-    } catch (cause: any) {
-      setActionError(String(cause?.message ?? cause))
-    } finally {
-      setCompacting(false)
-    }
-  }, [ctx.connection, sessionId, load])
-
-  // 同步进行中时把状态刷新频率提到 1.5 秒，好让进度条动起来。
-  const syncPhase = String(state?.sync?.phase ?? 'idle')
-  const syncRunning = syncPhase === 'compacting' || syncPhase === 'committing'
-  useEffect(() => {
-    if (!syncRunning) return
-    const timer = setInterval(() => {
-      void load()
-    }, 1500)
-    return () => clearInterval(timer)
-  }, [syncRunning, load])
-
-  // 提交之后按任务 ID 轮询，直到任务落到终态就停。
-  const activeTaskId = progress !== null && !commitFinished(progress.phase) ? progress.taskId : ''
-  useEffect(() => {
-    if (activeTaskId === '') return
-    let stopped = false
-    const tick = async (): Promise<void> => {
-      try {
-        const result = await ctx.connection.rpc.call('/api', SYNC_ENDPOINT, { action: 'task', taskId: activeTaskId })
-        if (stopped) return
-        if (result?.ok === false) {
-          setProgress((prev) => (prev === null ? prev : { ...prev, phase: 'failed', error: String(result?.error?.message ?? 'error') }))
-          return
-        }
-        const value = (result?.value ?? result) as Record<string, any>
-        if (value?.ok === false) {
-          setProgress((prev) => (prev === null ? prev : { ...prev, phase: 'failed', error: String(value?.error ?? 'error') }))
-          return
-        }
-        const phase = commitPhase(String(value?.status ?? ''))
-        const seconds = Number(value?.durationSeconds ?? 0)
-        setProgress((prev) =>
-          prev === null
-            ? prev
-            : {
-                ...prev,
-                phase,
-                status: String(value?.status ?? ''),
-                stage: String(value?.stage ?? ''),
-                error: String(value?.error ?? ''),
-                cause: String(value?.cause ?? ''),
-                durationSeconds: Number.isFinite(seconds) && seconds > 0 ? seconds : prev.durationSeconds,
-                totalTokens: Number(value?.totalTokens ?? 0),
-                memoriesWritten: Number(value?.memoriesWritten ?? 0),
-                memoriesEdited: Number(value?.memoriesEdited ?? 0),
-                memoriesDeleted: Number(value?.memoriesDeleted ?? 0),
-              },
-        )
-        if (commitFinished(phase)) await load()
-      } catch (cause: any) {
-        if (stopped) return
-        setProgress((prev) => (prev === null ? prev : { ...prev, phase: 'failed', error: String(cause?.message ?? cause) }))
-      }
-    }
-    const timer = setInterval(() => {
-      void tick()
-    }, 1500)
-    void tick()
-    return () => {
-      stopped = true
-      clearInterval(timer)
-    }
-  }, [activeTaskId, ctx.connection, load])
-
-  return { state, busy, taskId, progress, compacting, reload: load, commit, sync, pollError, actionError }
-}
-
-/**
- * 会话标题行右侧的同步状态按钮。
+ * 打开右侧 OpenViking 标签（公开 API `sidebarRight.openTab`）。
  *
- * 按下即「压缩并同步」：压缩当前对话，同时把记忆提交给 OpenViking。
- * 压缩会触发记忆插件的自动提交，所以整条链路只产生一次抽取。
+ * 全局面板（左侧「OpenViking 概览」）占据主栏时，右侧栏没有「屏幕上的会话」，
+ * 宿主会让命令直接 throw——面板也不会被画出来。这时先 `ctx.layout.selectPanel(null)`
+ * 回到会话界面（不改变当前会话），再等右侧栏挂载后重试打开。
+ * 旧 host 可能没有 sidebarRight / layout：静默降级、不抛错，芯片本身仍可读。
+ * @param ctx - 浏览器插件上下文。
+ * @returns 是否成功发起打开。
  */
-function SyncButton({ ctx, t, sessionId: sessionIdProp, nav = false }: { ctx: any; t: (key: string) => string; sessionId?: string; nav?: boolean }): React.ReactNode {
-  // 顶栏变体：插槽不传 sessionId，自己订阅 uiSession.current。
-  const navSessionId = useCurrentSessionId(nav ? ctx : null)
-  const sessionId = nav ? navSessionId : sessionIdProp
-  const { state, busy, compacting, sync, progress, actionError, pollError } = useOvSync(ctx, sessionId)
-  // 顶栏在首页（没有会话）时不轮询会话状态，改看服务连通性：显示「服务未连接」而不是误标成失败。
-  const ovStatus = useOvStatus(nav && !sessionId ? ctx : null)
-  useEffect(() => {
-    reportBinding(ctx, sessionId, nav ? 'nav' : 'chip')
-  }, [ctx, sessionId, nav])
-  const phase = String(state?.sync?.phase ?? 'idle')
-  const waiting = phase === 'compacting' && state?.sync?.waiting === true
-  const syncing = compacting || phase === 'compacting' || phase === 'committing'
-  const active = syncing || (progress !== null && !commitFinished(progress.phase))
+function openOvPanel(ctx: any): boolean {
+  const right = ctx?.sidebarRight
+  if (!right || typeof right.openTab !== 'function') return false
+  const attempt = (): boolean => {
+    try {
+      right.openTab('openviking')
+      return true
+    } catch {
+      return false
+    }
+  }
+  if (attempt()) return true
+  const layout = ctx?.layout
+  if (!layout || typeof layout.selectPanel !== 'function') return false
+  try {
+    layout.selectPanel(null)
+  } catch {
+    return false
+  }
+  // 会话界面重新挂载需要一两帧；右侧栏的 store 建好之后 openTab 才不再抛错。
+  let tries = 0
+  const timer = globalThis.setInterval(() => {
+    tries += 1
+    if (attempt() || tries >= 20) globalThis.clearInterval(timer)
+  }, 100)
+  return true
+}
+
+/**
+ * 顶栏的 OpenViking 状态芯片：只读展示当前对话的记忆同步状态，按下打开右侧栏操作台。
+ *
+ * 它不提供任何写操作：顶栏在滚动、切换会话时会被频繁重建，把「压缩并提交」放在这里
+ * 容易误触；提交统一收进右侧栏的「当前会话」面板与设置页。
+ * @param props - 插件上下文、翻译函数与插槽传入的会话 ID。
+ * @returns 只读状态芯片。
+ */
+function TopStatusChip({ ctx, t, sessionId: sessionIdProp }: OvSurfaceProps): React.ReactNode {
+  useStyle()
+  // 插槽通常带 sessionId；拿不到时回退到当前视图的会话（与右侧栏同一口径）。
+  const current = useCurrentSessionId(ctx)
+  const sessionId = sessionIdProp ?? current
   const hasSession = typeof sessionId === 'string' && sessionId !== ''
-  const navOffline = nav && !hasSession && (ovStatus.error !== '' || ovStatus.status?.connected === false)
-  // 首次状态查询回来之前（loading）不急着显示「连接中…」，避免首帧闪烁；查询结束仍未连上才算连接中。
-  const navConnecting = nav && !hasSession && !navOffline && ovStatus.loading !== true && ovStatus.status?.connected !== true
-  const tone: OvSyncTone = active
-    ? 'running'
-    : navOffline
-      ? 'error'
-      : navConnecting
-        ? 'idle'
-        : actionError !== ''
-          ? 'error'
-          : syncTone(state)
-  const text = syncing
-    ? waiting
-      ? t('syncWaiting')
-      : phase === 'compacting'
-        ? t('syncCompacting')
-        : t('syncExtracting')
-    : active
-      ? progress?.phase === 'running'
-        ? t('syncExtracting')
-        : t('syncQueued')
-      : busy
-        ? t('syncCommitting')
-        : !hasSession
-          ? navOffline
-            ? t('navOffline')
-            : navConnecting
-              ? t('navConnecting')
-              : t('navNoSession')
-          : actionError !== ''
-            ? t('syncFailed')
-            : syncLabel(tone, state, t)
-  // 宿主回报的失败原因：动作失败 > 轮询失败 > 上次任务失败 > 状态自报错误。芯片只有一个词位放不下，但鼠标悬停必须能看到原因。
-  const lastTaskError = String(state?.lastTask?.error ?? state?.lastTask?.cause ?? '').replace(/^Error:\s*/, '').trim()
-  const stateError = actionError !== '' ? actionError : pollError !== '' ? pollError : lastTaskError !== '' ? lastTaskError : String(state?.error ?? '').trim()
-  const hint = stateError !== '' ? stateError : navOffline ? ovStatus.error || t('navOffline') : nav ? t('navChipHint') : t('syncCompactHint')
+  const session = useSessionSync(hasSession ? sessionId : undefined)
+  // 首页（没有会话）时改看服务连通性：显示「服务未连接」而不是误标成同步失败。
+  // 连通性走全局 store 的单例轮询，芯片不再自起一条定时器。
+  const global = useOvStore(!hasSession)
+  const phase = String(session.state?.sync?.phase ?? 'idle')
+  const waiting = phase === 'compacting' && session.state?.sync?.waiting === true
+  const running = session.action !== null || session.state?.runningTask != null || phase === 'compacting'
+  const offline = !hasSession && (global.error !== '' || global.status?.connected === false)
+  // 只有首次加载（还没有任何结果）才显示「连接中」：之后每 15s 的静默刷新仍是旧
+  // status，不能因为一次 loading=true 就闪回「连接中…」。
+  const connecting = !hasSession && !offline && global.loading === true && global.updatedAt === 0
+  const tone: OvSyncTone = session.actionError !== ''
+    ? 'error'
+    : running
+      ? 'running'
+      : offline
+        ? 'error'
+        : syncTone(session.state)
+  const lastTaskError = String(session.state?.lastTask?.error ?? session.state?.lastTask?.cause ?? '')
+    .replace(/^Error:\s*/, '')
+    .trim()
+  const stateError = pickError({
+    actionError: session.actionError,
+    pollError: session.pollError,
+    lastTaskError,
+    stateError: String(session.state?.error ?? ''),
+  })
+  const text = !hasSession
+    ? offline
+      ? t('navOffline')
+      : connecting
+        ? t('navConnecting')
+        : t('navNoSession')
+    : session.actionError !== ''
+      ? t('syncFailed')
+      : running
+        ? waiting
+          ? t('syncWaiting')
+          : phase === 'compacting'
+            ? t('syncCompacting')
+            : t('syncSyncing')
+        : syncLabel(syncTone(session.state), session.state, t)
+  // 芯片只有一个词位，失败原因放 title / aria-label，鼠标悬停与读屏都能看到。
+  const hint = stateError !== '' ? stateError : t('topChipHint')
   return (
     <button
       type="button"
-      className={`ovsync-chip ovsync-tone-${tone}${nav ? ' ovsync-chipNav' : ''}`}
-      data-ov-nav={nav ? '' : undefined}
-      onClick={() => void sync()}
-      disabled={busy || syncing || (nav && !hasSession)}
+      className={`ov-topChip ov-topChip-tone-${tone}`}
+      data-ov-top-chip="openviking"
+      data-ov-tone={tone}
+      onClick={() => {
+        if (hasSession) openOvPanel(ctx)
+      }}
+      disabled={!hasSession}
       title={hint}
-      aria-label={stateError !== '' ? `${text} — ${stateError}` : hint}
+      // 读屏必须听到与屏幕一致的状态词；失败原因仍在 title 里，aria-label 只追加。
+      aria-label={stateError !== '' ? `${text} — ${stateError}` : text}
     >
-      {nav ? <OpenVikingIcon size={14} active={active} className="ovsync-chipIcon" /> : null}
-      <span className={`ovsync-dot${active ? ' ovsync-dotBusy' : ''}`} aria-hidden="true" />
-      <span className="ovsync-chipText">{text}</span>
+      <span className="ov-topChip-dot" aria-hidden="true" />
+      <span className="ov-topChipText">{text}</span>
     </button>
   )
 }
@@ -786,18 +415,132 @@ function useCurrentSessionId(ctx: any): string | undefined {
 }
 
 /**
- * 右侧栏「OpenViking」正文：包一层壳，复用完整的 OpenVikingView。
- * 插槽通常带 sessionId；拿不到时回退到 uiSession.current。
+ * 右侧栏「OpenViking」正文：当前会话的操作台（窄栏）。
+ *
+ * 只做「这一个会话」的事：状态点、待处理额度、三步流水线、提交计数，
+ * 以及压缩并同步 / 仅提交 / 刷新三个动作；跨会话的看板留给左侧全局页，
+ * 配置与诊断留在设置页。插槽通常带 sessionId；拿不到时回退到 uiSession.current，
+ * 只有当前视图的会话才是这个窄栏要盯的会话。
  * @param props - 插件上下文、翻译函数与插槽传入的会话 ID。
- * @returns 面板页。
+ * @returns 会话操作台面板。
  */
-function OpenVikingPanel({ ctx, t, sessionId: sessionIdProp }: { ctx: any; t: (key: string) => string; sessionId?: string }): React.ReactNode {
+function SessionPanel({ ctx, t, sessionId: sessionIdProp }: OvSurfaceProps): React.ReactNode {
+  useStyle()
   const current = useCurrentSessionId(ctx)
-  const sessionId = sessionIdProp ?? current
+  const sessionId = current ?? sessionIdProp
+  const session = useSessionSync(sessionId)
+  const hasSession = typeof sessionId === 'string' && sessionId !== ''
+  const global = useOvStore(hasSession)
+  const recent = (global.status?.tasks?.recent ?? [])
+    .filter((task) => task.resourceId === sessionId)
+    .slice(0, 3)
+  const running = session.action !== null || session.state?.runningTask != null
+  const tone: OvSyncTone = session.actionError !== '' ? 'error' : running ? 'running' : syncTone(session.state)
+  const stage = session.progress?.stage || session.state?.runningTask?.stage || ''
+  const error = pickError({
+    actionError: session.actionError,
+    pollError: session.pollError,
+    lastTaskError: String(session.state?.lastTask?.error ?? ''),
+    stateError: String(session.state?.error ?? ''),
+  })
+
+  if (!hasSession) {
+    return (
+      <div className="ov-sessionPanel" data-ov-panel="session" data-ov-width="narrow">
+        <p className="ov-empty">{t('navNoSession')}</p>
+      </div>
+    )
+  }
+
+  const shortId = sessionId.length > 14 ? `${sessionId.slice(0, 12)}…` : sessionId
+  const commits = Number(session.state?.commitCount ?? 0)
+  const lastCommitAt = String(session.state?.lastCommitAt ?? '')
   return (
-    <div className="ovside-panel" data-ov-panel="openviking">
-      {/* embedded：右侧栏里是「旁边」看状态，不能把对话框（输入区）藏掉。 */}
-      <OpenVikingView ctx={ctx} t={t} sessionId={sessionId} embedded />
+    <div className="ov-sessionPanel" data-ov-panel="session" data-ov-width="narrow" data-ov-session-id={sessionId}>
+      <header className="ov-sessionPanelHead">
+        <OvStatusDot tone={tone} pulse={running} />
+        <div className="ov-sessionPanelHeadText">
+          <h3 className="ov-sessionPanelTitle">{t('sessionPanelTitle')}</h3>
+          <p className="ov-sessionPanelId" title={sessionId}>
+            {shortId}
+          </p>
+        </div>
+        {running ? <Pill active>{session.compacting ? t('syncCompacting') : t('syncExtracting')}</Pill> : null}
+      </header>
+      <OvMeter
+        pending={Number(session.state?.pendingTokens ?? 0)}
+        threshold={Number(session.state?.threshold ?? 0)}
+        tone={tone}
+        label={t('pendingTokens')}
+      />
+      <OvStageTrail stage={stage} running={running} t={t} />
+      <dl className="ov-sessionMeta">
+        <div className="ov-sessionMetaRow">
+          <dt>{t('commits')}</dt>
+          <dd>{commits}</dd>
+        </div>
+        <div className="ov-sessionMetaRow">
+          <dt>{t('lastCommit')}</dt>
+          <dd title={lastCommitAt}>{lastCommitAt !== '' ? formatTime(lastCommitAt) : '—'}</dd>
+        </div>
+      </dl>
+      {error !== '' ? (
+        <div className="ov-error ov-sessionError" role="alert">
+          <span className="ov-sessionErrorText">{error}</span>
+          <Button
+            size="sm"
+            variant="outline"
+            data-ov-action="retry"
+            onClick={() => {
+              ovStore.clearActionError(sessionId)
+              void ovStore.retry(sessionId)
+            }}
+          >
+            {t('retry')}
+          </Button>
+        </div>
+      ) : null}
+      <div className="ov-sessionActions">
+        <Button
+          size="sm"
+          variant="primary"
+          data-ov-action="sync"
+          disabled={session.busy || session.compacting}
+          onClick={() => void ovStore.sync(sessionId)}
+        >
+          {t('syncAndCompact')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          data-ov-action="commit"
+          disabled={session.busy || session.compacting}
+          onClick={() => void ovStore.commit(sessionId)}
+        >
+          {t('commitOnly')}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          data-ov-action="refresh"
+          disabled={session.busy}
+          onClick={() => void ovStore.refreshSession(sessionId, { force: true })}
+        >
+          {t('refresh')}
+        </Button>
+      </div>
+      {recent.length > 0 ? (
+        <section className="ov-sessionRecent">
+          <h4 className="ov-sessionRecentTitle">{t('recentSessionTasks')}</h4>
+          {recent.map((task) => (
+            <div className="ov-sessionRecentItem" key={task.taskId} data-ov-recent-task data-session-id={task.resourceId}>
+              <span>{task.type}</span>
+              <span>{task.status}</span>
+              <span>{task.stage}</span>
+            </div>
+          ))}
+        </section>
+      ) : null}
     </div>
   )
 }
@@ -822,36 +565,33 @@ function OpenVikingNavIcon({
 }
 
 /**
- * 左侧栏「OpenViking 会话概览」行尾待处理数：官方 `sidebar.panellist.trailing` 插槽。
- * 数字取服务端队列的「待处理 + 执行中」，为 0 时不显示；收起态（窄栏）不显示，避免压图标。
- * @param props - 插件上下文、翻译函数与是否展开。
+ * 左侧栏「OpenViking 会话概览」行尾失败数：官方 `sidebar.panellist.trailing` 插槽。
+ * 数字取全局任务中心的失败任务数（跨会话），为 0 时不显示；收起态（窄栏）不显示，避免压图标。
+ * @param props - 翻译函数与是否展开。
  * @returns 计数节点或空。
  */
-function OpenVikingNavCount({
-  ctx,
-  t,
-  wide = false,
-}: {
-  ctx: any
-  t: (key: string) => string
-  wide?: boolean
-}): React.ReactNode {
-  const { status } = useOvStatus(ctx)
-  const pending = Number(status?.queue?.pending ?? 0) + Number(status?.queue?.inProgress ?? 0)
-  if (wide !== true || pending <= 0) return null
+function OpenVikingNavCount({ t, wide = false }: { t: OvTranslate; wide?: boolean }): React.ReactNode {
+  // 只订阅全局 status 快照，和左页/顶栏共用同一个 store 定时器，不再自起轮询。
+  const snapshot = useOvStore(wide === true)
+  const failed = Number(snapshot.status?.tasks?.counts?.failed ?? 0)
+  if (wide !== true || failed <= 0) return null
   return (
-    <span className="ovnav-count" title={t('navOverviewDesc')}>
-      {pending > 99 ? '99+' : String(pending)}
+    <span className="ovnav-count ovnav-countError" title={t('navFailedDesc')}>
+      {failed > 99 ? '99+' : String(failed)}
     </span>
   )
 }
 
 /**
- * 左侧栏「OpenViking 会话概览」正文：当前会话状态卡（含进度条）+ 队列/记忆/会话计数。
+ * 左侧栏「OpenViking」全局页：跨会话总览 + 当前会话速览 + 记忆流水线 + 状态子页。
+ *
+ * 这一页以只读为主：队列/记忆/会话计数、当前会话的进度与阶段，以及各状态子页；
+ * 任务子页可一键修复失败任务；压缩、提交这些写操作统一留在右侧栏的会话操作台，
+ * 避免在主视图误触。
  * @param props - 插件上下文、翻译函数与插槽传入的会话 ID。
- * @returns 概览页。
+ * @returns 全局页。
  */
-function OpenVikingOverview({
+function GlobalPage({
   ctx,
   t,
   sessionId: sessionIdProp,
@@ -860,57 +600,127 @@ function OpenVikingOverview({
   t: (key: string) => string
   sessionId?: string
 }): React.ReactNode {
+  useStyle()
+  const [tab, setTab] = useState<TabKey>('overview')
+  const [localeRevision, setLocaleRevision] = useState(0)
+  const [repairing, setRepairing] = useState(false)
+  const [repair, setRepair] = useState<OvRepair | null>(null)
   const current = useCurrentSessionId(ctx)
-  const sessionId = sessionIdProp ?? current
-  const sync = useOvSync(ctx, sessionId)
-  const { status, error, loading, refresh } = useOvStatus(ctx)
+  const sessionId = current ?? sessionIdProp
+  const hasSession = typeof sessionId === 'string' && sessionId !== ''
+  const global = useOvStore(true)
+  const session = useSessionSync(hasSession ? sessionId : undefined)
+  const status = global.status
+  const running = session.action !== null || session.state?.runningTask != null || session.compacting
+  const tone: OvSyncTone = session.actionError !== '' ? 'error' : running ? 'running' : syncTone(session.state)
+  const stage = session.progress?.stage || session.state?.runningTask?.stage || ''
   const healthLabel = status === null ? t('disconnected') : status.connected ? t('queueHealthy') : t('disconnected')
-  // 页头四格指标与流水线节点同源：会话 → 待处理 → 处理中 → 记忆，口径永远一致。
-  const metrics = [
-    { key: 'sessions', label: t('sessionTotal'), value: status?.sessions?.total ?? null },
-    { key: 'pending', label: t('queuePending'), value: status?.queue?.pending ?? null },
-    { key: 'running', label: t('queueInProgress'), value: status?.queue?.inProgress ?? null },
-    { key: 'memories', label: t('memoryTotal'), value: status?.memories?.total ?? null },
+  const error = global.error
+  // 会话 ID 原样渲染、由 CSS 省略，避免截断后复制/排查时分不清是哪个会话。
+  // 页头指标与流水线节点同源：会话 → 待处理 → 处理中 → 记忆 → 失败任务，口径永远一致。
+  const kpis = [
+    { key: 'sessions', label: t('globalSessions'), value: status?.sessions?.total ?? null },
+    { key: 'pending', label: t('globalPending'), value: status?.queue?.pending ?? null },
+    { key: 'running', label: t('globalRunning'), value: status?.queue?.inProgress ?? null },
+    { key: 'memories', label: t('globalMemories'), value: status?.memories?.total ?? null },
+    { key: 'failed', label: t('globalFailed'), value: status?.tasks?.counts?.failed ?? null },
   ]
+
+  useEffect(() => {
+    return ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1))
+  }, [ctx.locale])
+
+  const repairTasks = useCallback(
+    async (taskIds: string[]) => {
+      setRepairing(true)
+      try {
+        const result = await ctx.connection.rpc.call('/api', REPAIR_ENDPOINT, { taskIds })
+        if (!result?.ok) {
+          setRepair({ ok: false, results: [], error: String(result?.error?.message ?? 'unknown error') })
+        } else {
+          setRepair(result.value as OvRepair)
+        }
+      } catch (cause: any) {
+        setRepair({ ok: false, results: [], error: String(cause?.message ?? cause) })
+      } finally {
+        setRepairing(false)
+        await ovStore.refreshStatus({ force: true })
+      }
+    },
+    [ctx.connection],
+  )
+
+  const tabs = useMemo(() => statusTabs(t), [localeRevision, t])
+
   return (
-    <div className="ovside-panel ov-overview" data-ov-panel="openviking-overview">
-      {/* 页头带：对齐 dsh-context「多 Agent 编队」页——眉标、标题、副标题，右侧四格指标，
-       * 白底上叠极淡的紫/品牌双色渐变；连接状态压成标题旁的小胶囊。 */}
-      <header className="ov-pulseHeader">
-        <div className="ov-pulseHeading">
+    <div className="ovside-panel ov-global" data-ov-panel="global" data-ov-width="wide" data-ov-session-id={hasSession ? sessionId : undefined}>
+      <header className="ov-globalHeader">
+        <div className="ov-globalHeading">
           <div className="ov-pulseEyebrow">{t('flowEyebrow')}</div>
-          <div className="ov-pulseTitleRow">
+          <div className="ov-globalTitleRow">
             <span className="ov-pulseBeacon" aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
-            <h2 className="ov-title ov-pulseTitle">{t('navOverview')}</h2>
+            <h2 className="ov-title" data-ov-global-title>
+              {t('globalTitle')}
+            </h2>
             <span className="ov-pulseBadge" data-state={status === null ? 'offline' : status.connected ? 'ok' : 'warn'} title={healthLabel}>
               <span className="ov-pulseBadgeDot" aria-hidden="true" />
               {healthLabel}
             </span>
           </div>
-          <p className="ov-subtitle ov-pulseSubtitle">{t('navOverviewDesc')}</p>
+          <p className="ov-subtitle">{t('globalDesc')}</p>
         </div>
-        <div className="ov-pulseStats" role="group" aria-label={t('flowTitle')}>
-          {metrics.map((metric) => (
-            <div className="ov-pulseStat" key={metric.key} data-key={metric.key}>
-              <span className="ov-pulseStatLabel">{metric.label}</span>
-              <span className="ov-pulseStatValue">{metric.value === null ? '—' : metric.value}</span>
-            </div>
-          ))}
-        </div>
-        <div className="ov-pulseActions">
-          <Button size="sm" onClick={() => void refresh()} disabled={loading}>
-            {loading ? t('refreshing') : t('refresh')}
-          </Button>
-        </div>
+        <Button size="sm" variant="ghost" onClick={() => void ovStore.refreshStatus({ force: true })} disabled={global.loading}>
+          {global.loading ? t('refreshing') : t('refresh')}
+        </Button>
       </header>
 
-      <SessionStatusCard t={t} sessionId={sessionId} sync={sync} />
+      <div className="ov-globalKpi" data-ov-global-kpi role="group" aria-label={t('flowTitle')}>
+        {kpis.map((kpi) => (
+          <div className="ov-kpi" data-key={kpi.key} key={kpi.key}>
+            <span className="ov-kpiValue">{kpi.value === null ? '—' : kpi.value}</span>
+            <span className="ov-kpiLabel">{kpi.label}</span>
+          </div>
+        ))}
+      </div>
 
-      <MemoryFlow t={t} status={status} sync={sync} />
+      <section className="ov-sessionMini" data-ov-session-mini data-ov-session-id={hasSession ? sessionId : undefined}>
+        <header className="ov-sessionMiniHead">
+          <OvStatusDot tone={tone} pulse={running} />
+          <span className="ov-sessionMiniTitle">{t('sessionPanelTitle')}</span>
+          {hasSession ? (
+            <span className="ov-sessionMiniId" title={sessionId}>
+              {sessionId}
+            </span>
+          ) : null}
+        </header>
+        {hasSession ? (
+          <>
+            <OvMeter
+              pending={Number(session.state?.pendingTokens ?? 0)}
+              threshold={Number(session.state?.threshold ?? 0)}
+              tone={tone}
+              label={t('pendingTokens')}
+              compact
+            />
+            <OvStageTrail stage={stage} running={running} t={t} compact />
+            <div className="ov-sessionMiniActions">
+              <Button size="sm" variant="outline" data-ov-action="open-right" onClick={() => openOvPanel(ctx)}>
+                {t('openRightPanel')}
+              </Button>
+            </div>
+          </>
+        ) : (
+          <p className="ov-empty">{t('navNoSession')}</p>
+        )}
+      </section>
+
+      <MemoryFlow t={t} status={status} session={session} />
+
+      <SegmentedTabs items={tabs as any} value={tab} onChange={(value: TabKey) => setTab(value)} label={t('globalTitle')} />
 
       {error !== '' ? (
         <div className="ov-error" role="alert">
@@ -918,36 +728,32 @@ function OpenVikingOverview({
           <span>
             {t('failed')}: {error}
           </span>
-          <Button size="sm" onClick={() => void refresh()}>
+          <Button size="sm" variant="outline" onClick={() => void ovStore.refreshStatus({ force: true })}>
             {t('reload')}
           </Button>
         </div>
       ) : null}
 
-      {status !== null ? <ServerConfig status={status} t={t} /> : null}
+      {status === null && error === '' ? <div className="ov-loading">{t('refreshing')}</div> : null}
+
+      {status !== null ? (
+        <div className="ov-globalView" data-ov-global-view data-ov-view={tab}>
+          <StatusPanels
+            status={status}
+            tab={tab}
+            t={t}
+            repair={repair}
+            repairing={repairing}
+            onRepair={(taskIds) => void repairTasks(taskIds)}
+            onDismissRepair={() => setRepair(null)}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }
 
-/**
- * 流水线上的一步。
- * - `extract`：LLM 从对话里抽特征；
- * - `embed`：把特征写成向量；
- * - `write`：把向量与条目写进索引。
- */
-type OvFlowStep = 'extract' | 'embed' | 'write'
 
-/** 处理后端返回的 `stage`：只认已知档位，其余一律当「未知」，不硬塞进某一步。 */
-function flowStepOf(stage: string | undefined | null): OvFlowStep | null {
-  const key = String(stage ?? '').trim().toLowerCase()
-  if (key === 'extracting' || key === 'extract' || key === 'llm') return 'extract'
-  if (key === 'embedding' || key === 'embed' || key === 'vector') return 'embed'
-  if (key === 'semantic') return 'write'
-  return null
-}
-
-/** 三步在流水线上的先后顺序，用于把「当前步」之前的两步画成已完成。 */
-const FLOW_STEP_ORDER: OvFlowStep[] = ['extract', 'embed', 'write']
 
 /**
  * 「记忆流水线」：照 dsh-context「多 Agent 编队」页的卡片语言做——
@@ -961,13 +767,13 @@ const FLOW_STEP_ORDER: OvFlowStep[] = ['extract', 'embed', 'write']
  *
  * @param t - 取文案的函数。
  * @param status - 服务端状态快照。
- * @param sync - 宿主回报的同步状态（运行中任务在这里）。
+ * @param session - 会话快照（运行中任务与压缩动作在 store 里）。
  * @returns 流水线卡片。
  */
-function MemoryFlow({ t, status, sync }: { t: (key: string) => string; status: OvStatus | null; sync: OvSyncReturn }): React.ReactNode {
+function MemoryFlow({ t, status, session }: { t: (key: string) => string; status: OvStatus | null; session: SessionSnapshot }): React.ReactNode {
   const inProgress = status?.queue?.inProgress ?? null
-  const task = sync.state?.runningTask ?? null
-  const busy = task !== null || Number(inProgress ?? 0) > 0
+  const task = session.state?.runningTask ?? null
+  const busy = session.action !== null || session.compacting || task !== null || Number(inProgress ?? 0) > 0
   const activeStep = flowStepOf(task?.stage)
   const activeIndex = activeStep === null ? -1 : FLOW_STEP_ORDER.indexOf(activeStep)
   // 有任务但 stage 不认识时，原样把 stage 露出来（排查靠它），不假装在正常跑；
@@ -1072,430 +878,6 @@ function MemoryFlow({ t, status, sync }: { t: (key: string) => string; status: O
 }
 
 /**
- * 「压缩并同步」的进度：压缩阶段与提交阶段各自有文案，终态给出摘要。
- * @param sync - 宿主回报的同步状态。
- * @param t - 取文案的函数。
- * @returns 进度指示节点。
- */
-function SyncProgress({ sync, t }: { sync: NonNullable<OvSyncState['sync']>; t: (key: string) => string }): React.ReactNode {
-  const running = sync.phase === 'compacting' || sync.phase === 'committing'
-  let text = ''
-  if (sync.phase === 'compacting') {
-    text = sync.waiting === true ? t('syncWaiting') : t('syncCompacting')
-  } else if (sync.phase === 'committing') {
-    text = t('syncExtracting')
-  } else if (sync.phase === 'done') {
-    const parts: string[] = [t('syncDoneTitle')]
-    if (sync.condensed > 0) {
-      parts.push(t('syncCondensed').replace('{n}', String(sync.condensed)).replace('{tokens}', formatTokensShort(sync.tokens)))
-    }
-    if (sync.memories > 0) parts.push(`${sync.memories} ${t('syncMemories')}`)
-    if (sync.durationSeconds !== null) parts.push(`${sync.durationSeconds}s`)
-    text = parts.join(' · ')
-  } else if (sync.phase === 'failed') {
-    const cause = sync.cause === '' ? '' : ` · ${causeLabel(sync.cause, t)}`
-    text = `${t('syncFailedTitle')}${cause}${sync.error === '' ? '' : ` · ${sync.error}`}`
-  } else {
-    return null
-  }
-  const className = [
-    'ovsync-progress',
-    running ? 'ovsync-progress-active' : '',
-    sync.phase === 'done' ? 'ovsync-progress-done' : '',
-    sync.phase === 'failed' ? 'ovsync-progress-failed' : '',
-  ]
-    .filter((item) => item !== '')
-    .join(' ')
-  return (
-    <div className={className} role={running ? 'progressbar' : undefined} aria-busy={running ? 'true' : undefined}>
-      {running ? (
-        <span className="ovsync-progressTrack" aria-hidden="true">
-          <span className="ovsync-progressFill" />
-        </span>
-      ) : null}
-      <span className="ovsync-progressText">{text}</span>
-    </div>
-  )
-}
-
-/**
- * 手动提交后的进度指示：执行中是一条会动的进度条，终态给出结果摘要。
- * @param progress - 任务进度。
- * @param t - 取文案的函数。
- * @returns 进度指示节点。
- */
-function CommitProgress({ progress, t }: { progress: OvCommitProgress; t: (key: string) => string }): React.ReactNode {
-  const active = !commitFinished(progress.phase)
-  const memories = progress.memoriesWritten + progress.memoriesEdited + progress.memoriesDeleted
-  let text = ''
-  if (active) {
-    text = progress.phase === 'running' ? t('syncExtracting') : t('syncQueued')
-  } else if (progress.phase === 'done') {
-    const parts: string[] = [t('syncDoneTitle')]
-    if (memories > 0) parts.push(`${memories} ${t('syncMemories')}`)
-    if (progress.totalTokens > 0) parts.push(`${formatTokensShort(progress.totalTokens)} ${t('syncTokens')}`)
-    if (progress.durationSeconds !== null) parts.push(`${progress.durationSeconds}s`)
-    text = parts.join(' · ')
-  } else if (progress.phase === 'cancelled') {
-    text = t('syncCancelledTitle')
-  } else {
-    const cause = progress.cause === '' ? '' : ` · ${causeLabel(progress.cause, t)}`
-    text = `${t('syncFailedTitle')}${cause}`
-  }
-  const className = [
-    'ovsync-progress',
-    active ? 'ovsync-progress-active' : '',
-    progress.phase === 'done' ? 'ovsync-progress-done' : '',
-    progress.phase === 'failed' || progress.phase === 'cancelled' ? 'ovsync-progress-failed' : '',
-  ]
-    .filter((item) => item !== '')
-    .join(' ')
-  return (
-    <div className={className} role={active ? 'progressbar' : undefined} aria-busy={active ? 'true' : undefined}>
-      {active ? (
-        <span className="ovsync-progressTrack" aria-hidden="true">
-          <span className="ovsync-progressFill" />
-        </span>
-      ) : null}
-      <span className="ovsync-progressText">{text}</span>
-    </div>
-  )
-}
-
-/**
- * 「OpenViking」标签页：顶部是当前对话的同步状态与手动提交，
- * 下面接设置页的整套状态子页（总览 / 自动记忆 / 记忆 / 任务中心 / 组件）。
- */
-function OpenVikingView({
-  ctx,
-  t,
-  sessionId,
-  embedded,
-}: {
-  ctx: any
-  t: (key: string) => string
-  sessionId?: string
-  /** 嵌在右侧栏时为 true：不隐藏对话框输入区（那是「独占整块显示区」才需要的行为）。 */
-  embedded?: boolean
-}): React.ReactNode {
-  useStyle()
-  const { status, error, loading, refresh } = useOvStatus(ctx)
-  const sync = useOvSync(ctx, sessionId)
-  useEffect(() => {
-    reportBinding(ctx, sessionId, 'view')
-  }, [ctx, sessionId])
-  const [tab, setTab] = useState<TabKey>('overview')
-  const [localeRevision, setLocaleRevision] = useState(0)
-  const [repairing, setRepairing] = useState(false)
-  const [repair, setRepair] = useState<OvRepair | null>(null)
-
-  useEffect(() => {
-    return ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1))
-  }, [ctx.locale])
-
-  const repairTasks = useCallback(
-    async (taskIds: string[]) => {
-      setRepairing(true)
-      try {
-        const result = await ctx.connection.rpc.call('/api', REPAIR_ENDPOINT, { taskIds })
-        if (!result?.ok) {
-          setRepair({ ok: false, results: [], error: String(result?.error?.message ?? 'unknown error') })
-        } else {
-          setRepair(result.value as OvRepair)
-        }
-      } catch (cause: any) {
-        setRepair({ ok: false, results: [], error: String(cause?.message ?? cause) })
-      } finally {
-        setRepairing(false)
-        await refresh()
-      }
-    },
-    [ctx.connection, refresh],
-  )
-
-  // 只有「独占整块显示区」的对话页签才隐藏输入区；右侧栏是并排看状态，隐藏就等于把对话框弄没了。
-  useEffect(() => {
-    if (embedded === true) return
-    document.body.classList.add('ovview-open')
-    return () => document.body.classList.remove('ovview-open')
-  }, [embedded])
-
-  const commitActive = sync.progress !== null && !commitFinished(sync.progress.phase)
-  const syncPhase = String(sync.state?.sync?.phase ?? 'idle')
-  const syncing = sync.compacting || syncPhase === 'compacting' || syncPhase === 'committing'
-  const tone: OvSyncTone = commitActive || syncing ? 'running' : sync.actionError !== '' ? 'error' : syncTone(sync.state)
-  const pending = Number(sync.state?.pendingTokens ?? 0)
-  const threshold = Number(sync.state?.threshold ?? 0)
-  const tabs = useMemo(() => statusTabs(t), [localeRevision, t])
-  const syncMeta = [
-    `${t('syncPending')} ${formatTokensShort(pending)}${threshold > 0 ? ` / ${formatTokensShort(threshold)}` : ''}`,
-    `${t('syncCommits')} ${sync.state?.commitCount ?? 0}`,
-    `${t('syncLastCommit')} ${sync.state?.lastCommitAt ? formatTime(sync.state.lastCommitAt) : t('syncNever')}`,
-  ].join(' · ')
-
-  return (
-    <div className={`ovview-root${tab === 'studio' ? ' ovview-studio' : ''}`} data-locale-revision={localeRevision}>
-      <section className={`ovsync-bar ovsync-tone-${tone}`}>
-        <div className="ovsync-barMain">
-          <span className="ovsync-dot ovsync-dotLg" aria-hidden="true" />
-          <div className="ovsync-barText">
-            <div className="ovsync-barTitle">
-              {t('syncTitle')} · {syncLabel(tone, sync.state, t)}
-            </div>
-            <div className="ovsync-barMeta">{syncMeta}</div>
-            {sync.progress !== null ? <CommitProgress progress={sync.progress} t={t} /> : null}
-            {sync.state?.sync ? <SyncProgress sync={sync.state.sync} t={t} /> : null}
-          </div>
-        </div>
-        <div className="ovsync-barActions">
-          {sync.taskId !== '' ? (
-            <span className="ovsync-barMeta">{t('syncCommitted').replace('{id}', sync.taskId.slice(0, 8))}</span>
-          ) : null}
-          <Button size="sm" onClick={() => void sync.reload()} disabled={loading}>
-            {loading ? t('refreshing') : t('refresh')}
-          </Button>
-          <button
-            type="button"
-            className="ovsync-commitBtn"
-            onClick={() => void sync.sync()}
-            disabled={sync.busy || syncing}
-            title={t('syncCompactHint')}
-          >
-            {syncing
-              ? sync.state?.sync?.waiting === true
-                ? t('syncWaiting')
-                : syncPhase === 'compacting'
-                  ? t('syncCompacting')
-                  : t('syncExtracting')
-              : t('syncCompact')}
-          </button>
-          <button
-            type="button"
-            className="ovsync-commitBtn ovsync-commitBtnSecondary"
-            onClick={() => void sync.commit()}
-            disabled={sync.busy || syncing}
-            title={t('syncHint')}
-          >
-            {sync.busy ? t('syncCommitting') : t('syncCommit')}
-          </button>
-        </div>
-      </section>
-
-      {error !== '' ? (
-        <div className="ov-error" role="alert">
-          <StateDot state="error" />
-          <span>
-            {t('failed')}: {error}
-          </span>
-        </div>
-      ) : null}
-      {sync.actionError !== '' ? (
-        <div className="ov-error" role="alert">
-          <StateDot state="error" />
-          <span>{sync.actionError}</span>
-        </div>
-      ) : null}
-      {sync.pollError !== '' ? (
-        <div className="ov-error" role="status">
-          <StateDot state="warning" size={10} />
-          <span>{sync.pollError}</span>
-        </div>
-      ) : null}
-
-      <SegmentedTabs items={tabs as any} value={tab} onChange={(value: TabKey) => setTab(value)} label={t('title')} />
-
-      {/* 第一页（总览）最上方：当前会话的同步状态卡。 */}
-      {tab === 'overview' ? <SessionStatusCard t={t} sessionId={sessionId} sync={sync} /> : null}
-
-      {status === null ? (
-        error === '' ? <div className="ov-loading">{t('refreshing')}</div> : null
-      ) : (
-        <StatusPanels
-          status={status}
-          tab={tab}
-          t={t}
-          repair={repair}
-          repairing={repairing}
-          onRepair={(taskIds) => void repairTasks(taskIds)}
-          onDismissRepair={() => setRepair(null)}
-        />
-      )}
-    </div>
-  )
-}
-
-/** useOvSync 的返回值类型（状态卡直接复用这一次轮询，不再发请求）。 */
-type OvSyncReturn = ReturnType<typeof useOvSync>
-
-/**
- * 把服务端任务阶段翻译成可读文案。
- *
- * 服务端 `stage` 的取值随版本变化，所以只映射已知值，未知值原样透出，
- * 免得「不知道」把真正的阶段名吃掉。
- * @param stage - 服务端返回的 `stage`。
- * @param t - 翻译函数。
- * @returns 阶段文案。
- */
-function stageText(stage: string | undefined, t: (key: string) => string): string {
-  const key = String(stage ?? '')
-    .trim()
-    .toLowerCase()
-  if (key === '') return t('stageUnknown')
-  if (key === 'pending' || key === 'queued') return t('stagePending')
-  if (key === 'extracting' || key === 'extract' || key === 'llm') return t('stageExtracting')
-  if (key === 'embedding' || key === 'embed' || key === 'vector') return t('stageEmbedding')
-  if (key === 'semantic') return t('stageSemantic')
-  if (key === 'completed' || key === 'done') return t('stageCompleted')
-  if (key === 'failed') return t('stageFailed')
-  return key
-}
-
-/**
- * 第一页（总览）顶部的「当前会话」状态卡。
- *
- * 数据全部来自 OpenVikingView 已经发起的那一次 useOvSync 轮询，所以卡片和顶部
- * 同步条永远一致，也不会产生额外的状态请求。
- * @param props - 翻译函数、当前会话 ID 与会话同步状态。
- * @returns 状态卡节点。
- */
-function SessionStatusCard({ t, sessionId, sync }: { t: (key: string) => string; sessionId?: string; sync: OvSyncReturn }): React.ReactNode {
-  const state = sync.state
-  const hasSession = typeof sessionId === 'string' && sessionId !== ''
-  const phase = String(state?.sync?.phase ?? 'idle')
-  const running = sync.compacting || phase === 'compacting' || phase === 'committing'
-  const tone: OvSyncTone = sync.actionError !== '' ? 'error' : running ? 'running' : syncTone(state)
-  const pending = Number(state?.pendingTokens ?? 0)
-  const threshold = Number(state?.threshold ?? 0)
-  const task = state?.runningTask ?? null
-  // 失败原因优先级：动作失败 > 轮询失败 > 上次任务失败 > 状态自报错误。
-  const lastTaskError = String(state?.lastTask?.error ?? state?.lastTask?.cause ?? '').replace(/^Error:\s*/, '').trim()
-  const stateError =
-    sync.actionError !== ''
-      ? sync.actionError
-      : sync.pollError !== ''
-        ? sync.pollError
-        : lastTaskError !== ''
-          ? lastTaskError
-          : String(state?.error ?? '').trim()
-  // 进度条：有阈值就按「待提交 / 阈值」算百分比；执行中改走不确定动画（没有可信的百分比）。
-  const percent = threshold > 0 ? Math.max(0, Math.min(100, Math.round((pending / threshold) * 100))) : 0
-  const progMode: 'idle' | 'ratio' | 'run' | 'error' = !hasSession
-    ? 'idle'
-    : tone === 'error'
-      ? 'error'
-      : running
-        ? 'run'
-        : 'ratio'
-  const progValue = progMode === 'run' ? t('syncSyncing') : progMode === 'idle' ? '—' : `${percent}%`
-  const rows: Array<{ key: string; label: string; value: string }> = [
-    { key: 'session', label: t('sessionStatusId'), value: hasSession ? String(sessionId) : t('sessionStatusNone') },
-    {
-      key: 'pending',
-      label: t('sessionStatusPending'),
-      value: `${formatTokensShort(pending)}${threshold > 0 ? ` / ${formatTokensShort(threshold)}` : ''}`,
-    },
-    { key: 'commits', label: t('sessionStatusCommits'), value: String(state?.commitCount ?? 0) },
-    {
-      key: 'lastCommit',
-      label: t('sessionStatusLastCommit'),
-      value: state?.lastCommitAt ? formatTime(state.lastCommitAt) : t('syncNever'),
-    },
-    {
-      key: 'task',
-      label: t('sessionStatusTask'),
-      value: task ? `${String(task.taskId).slice(0, 8)} · ${String(task.status)}` : t('sessionStatusIdle'),
-    },
-    // 运行中任务的具体步骤（LLM 提取 / 向量嵌入…），没有运行任务时不占一行。
-    ...(task && String(task.stage ?? '').trim() !== ''
-      ? [{ key: 'stage', label: t('sessionStatusStage'), value: stageText(task.stage, t) }]
-      : []),
-  ]
-  return (
-    <section className={`ov-session ovsync-tone-${tone}`} data-ov-session-card="openviking">
-      <div className="ov-sessionHead">
-        <span className={`ovsync-dot ovsync-dotLg${running ? ' ovsync-dotBusy' : ''}`} aria-hidden="true" />
-        <span className="ov-sessionTitle">{t('sessionStatus')}</span>
-        <span className="ov-sessionTone">{hasSession ? syncLabel(tone, state, t) : t('navNoSession')}</span>
-      </div>
-      {/* 进度条：审美对齐 dsh context 的用量条——细、2px 圆角、color-mix 填充、宽度变化走 .28s 缓动。 */}
-      <div className="ov-sessionProg" data-ov-prog={progMode}>
-        <div className="ov-sessionProgHead">
-          <span className="ov-sessionProgLabel">{t('sessionStatusProgress')}</span>
-          <span className="ov-sessionProgValue">{progValue}</span>
-        </div>
-        <div
-          className="ov-sessionProgTrack"
-          role={progMode === 'run' ? 'progressbar' : undefined}
-          aria-busy={progMode === 'run' ? 'true' : undefined}
-          aria-valuemin={progMode === 'ratio' || progMode === 'error' ? 0 : undefined}
-          aria-valuemax={progMode === 'ratio' || progMode === 'error' ? 100 : undefined}
-          aria-valuenow={progMode === 'ratio' || progMode === 'error' ? percent : undefined}
-        >
-          <span className="ov-sessionProgFill" style={progMode === 'ratio' || progMode === 'error' ? { width: `${percent}%` } : undefined} />
-        </div>
-      </div>
-      <dl className="ov-sessionRows">
-        {rows.map((row) => (
-          <div className="ov-sessionRow" key={row.key}>
-            <dt className="ov-sessionKey">{row.label}</dt>
-            <dd className="ov-sessionValue">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
-      {stateError !== '' ? (
-        <div className="ov-sessionError" role="alert">
-          {stateError}
-        </div>
-      ) : null}
-    </section>
-  )
-}
-
-/**
- * 拉取一次完整状态快照，并按固定间隔自动刷新。
- * @param ctx - 浏览器插件上下文。
- * @returns 状态、错误、加载标记与手动刷新函数。
- */
-/** 服务连通性轮询（15s）。传 null 表示不启用（hook 顺序必须稳定，所以用 null 而不是条件调用）。 */
-function useOvStatus(ctx: any) {
-  const [status, setStatus] = useState<OvStatus | null>(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const enabled = ctx !== null && ctx !== undefined
-
-  const refresh = useCallback(async () => {
-    if (!enabled) return
-    setLoading(true)
-    try {
-      const result = await ctx.connection.rpc.call('/api', STATUS_ENDPOINT, {})
-      if (!result?.ok) {
-        setError(String(result?.error?.message ?? 'unknown error'))
-        setStatus(null)
-      } else {
-        setStatus(result.value as OvStatus)
-        setError('')
-      }
-    } catch (cause: any) {
-      setError(String(cause?.message ?? cause))
-      setStatus(null)
-    } finally {
-      setLoading(false)
-    }
-  }, [ctx?.connection, enabled])
-
-  useEffect(() => {
-    if (!enabled) return
-    void refresh()
-    const timer = setInterval(() => {
-      void refresh()
-    }, 15_000)
-    return () => clearInterval(timer)
-  }, [refresh, enabled])
-
-  return { status, error, loading, refresh }
-}
-
-/**
  * 渲染某个状态子页的内容。
  * @param props - 状态快照、当前子页与修复回调。
  * @returns 子页内容。
@@ -1579,89 +961,118 @@ function statusTabs(t: (key: string) => string) {
 }
 
 /**
- * 构造页面组件（闭包持有宿主上下文与翻译函数）。
+ * 构造设置页组件（闭包持有宿主上下文与翻译函数）。
+ * 注册处保持工厂形状；内部只渲染只读的 `SettingsSection`。
  * @param ctx - 浏览器插件上下文。
  * @param t - 字典翻译函数。
- * @returns 页面组件。
+ * @returns 设置页组件。
  */
-function createSection(ctx: any, t: (key: string) => string) {
-  return function OpenVikingSection(): React.ReactNode {
-    const [tab, setTab] = useState<TabKey>('overview')
-    const [localeRevision, setLocaleRevision] = useState(0)
-    const [repairing, setRepairing] = useState(false)
-    const [repair, setRepair] = useState<OvRepair | null>(null)
-    const { status, error, loading, refresh } = useOvStatus(ctx)
-
-    useEffect(() => {
-      return ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1))
-    }, [ctx.locale])
-
-    const repairTasks = useCallback(
-      async (taskIds: string[]) => {
-        setRepairing(true)
-        try {
-          const result = await ctx.connection.rpc.call('/api', REPAIR_ENDPOINT, { taskIds })
-          if (!result?.ok) {
-            setRepair({ ok: false, results: [], error: String(result?.error?.message ?? 'unknown error') })
-          } else {
-            setRepair(result.value as OvRepair)
-          }
-        } catch (cause: any) {
-          setRepair({ ok: false, results: [], error: String(cause?.message ?? cause) })
-        } finally {
-          setRepairing(false)
-          await refresh()
-        }
-      },
-      [ctx.connection, refresh],
-    )
-
-    useStyle()
-
-    const tabs = useMemo(() => statusTabs(t), [localeRevision, t])
-
-    return (
-      <div className="ov-page" data-locale-revision={localeRevision}>
-        <header className="ov-header">
-          <div className="ov-headerText">
-            <h2 className="ov-title">{t('title')}</h2>
-            <p className="ov-subtitle">{t('subtitle')}</p>
-          </div>
-          <Button size="sm" onClick={() => void refresh()} disabled={loading}>
-            {loading ? t('refreshing') : t('refresh')}
-          </Button>
-        </header>
-
-        <SegmentedTabs items={tabs as any} value={tab} onChange={(value: TabKey) => setTab(value)} label={t('title')} />
-
-        {error !== '' ? (
-          <div className="ov-error" role="alert">
-            <StateDot state="error" />
-            <span>
-              {t('failed')}: {error}
-            </span>
-            <Button size="sm" onClick={() => void refresh()}>
-              {t('reload')}
-            </Button>
-          </div>
-        ) : null}
-
-        {status === null && error === '' ? <div className="ov-loading">{t('refreshing')}</div> : null}
-
-        {status !== null ? (
-          <StatusPanels
-            status={status}
-            tab={tab}
-            t={t}
-            repair={repair}
-            repairing={repairing}
-            onRepair={(taskIds) => void repairTasks(taskIds)}
-            onDismissRepair={() => setRepair(null)}
-          />
-        ) : null}
-      </div>
-    )
+function createSection(ctx: any, t: OvTranslate) {
+  return function OpenVikingSettingsSection(): React.ReactNode {
+    return <SettingsSection ctx={ctx} t={t} />
   }
+}
+
+/**
+ * 设置页：只读连接配置与诊断，不承载任何写入动作。
+ * 阈值、模型、开关等没有宿主写接口的项只显示值，不渲染可交互控件。
+ * @param props - 宿主上下文与翻译函数。
+ * @returns 设置页内容。
+ */
+function SettingsSection({ ctx, t }: { ctx: any; t: OvTranslate }): React.ReactNode {
+  const snapshot = useOvStore(true)
+  const [testing, setTesting] = useState(false)
+  const [testResult, setTestResult] = useState<null | { ok: boolean; text: string }>(null)
+  const [localeRevision, setLocaleRevision] = useState(0)
+
+  useEffect(() => ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1)), [ctx.locale])
+
+  useStyle()
+
+  // 「测试连接」必须留下看得见的结果：只刷新状态的话，按钮点完没有任何反馈。
+  // 故意不用 useCallback——每次渲染都拿最新的 t，避免切换语言后结果行还是旧语言。
+  const test = async (): Promise<void> => {
+    setTesting(true)
+    try {
+      await ovStore.refreshStatus({ force: true })
+      const next = ovStore.getSnapshot()
+      const status = next.status
+      if (status !== null && status.connected && next.error === '') {
+        const version = String(status.version ?? '').trim()
+        setTestResult({ ok: true, text: version === '' ? t('testOk') : `${t('testOk')} · ${version}` })
+      } else {
+        const reason = next.error !== '' ? next.error : String(status?.healthError ?? '')
+        setTestResult({ ok: false, text: reason === '' ? t('testFailed') : `${t('testFailed')}: ${reason}` })
+      }
+    } finally {
+      setTesting(false)
+    }
+  }
+
+  const status = snapshot.status
+
+  return (
+    <div className="ov-page ov-settings" data-ov-panel="settings" data-locale-revision={localeRevision}>
+      <header className="ov-header">
+        <div className="ov-headerText">
+          <h2 className="ov-title">{t('settingsTitle')}</h2>
+          <p className="ov-subtitle">{t('settingsDesc')}</p>
+        </div>
+        <Pill active={status?.connected === true}>
+          <StateDot state={status === null ? 'idle' : status.connected ? 'done' : 'error'} size={8} />
+          <span className="ov-badgeText">{status === null ? t('refreshing') : status.connected ? t('connected') : t('notConnected')}</span>
+        </Pill>
+      </header>
+
+      <p className="ov-hint ov-settingsReadonly">{t('settingsReadonly')}</p>
+
+      {snapshot.error !== '' ? (
+        <div className="ov-error" role="alert">
+          <StateDot state="error" />
+          <span>
+            {t('failed')}: {snapshot.error}
+          </span>
+        </div>
+      ) : null}
+
+      <section className="ov-settingBlock">
+        <h3 className="ov-settingTitle">{t('connection')}</h3>
+        {status !== null ? (
+          <ServerConfig status={status} t={t} />
+        ) : (
+          <div className="ov-loading">{t('refreshing')}</div>
+        )}
+        <div className="ov-settingActions">
+          <Button size="sm" variant="outline" data-ov-action="test-connection" disabled={testing} onClick={() => void test()}>
+            {testing ? t('refreshing') : t('testConnection')}
+          </Button>
+          {testResult !== null ? (
+            <span className="ov-testResult" role="status" data-ov-test-result={testResult.ok ? 'ok' : 'failed'}>
+              <StateDot state={testResult.ok ? 'done' : 'error'} size={8} />
+              <span>{testResult.text}</span>
+            </span>
+          ) : null}
+        </div>
+      </section>
+
+      {status !== null ? (
+        <section className="ov-settingBlock">
+          <Capture status={status} t={t} />
+        </section>
+      ) : null}
+
+      {status !== null ? (
+        <section className="ov-settingBlock">
+          <Components status={status} t={t} />
+        </section>
+      ) : null}
+
+      <section className="ov-settingBlock">
+        <h3 className="ov-settingTitle">{t('logs')}</h3>
+        <p className="ov-hint">{t('settingsLogsHint')}</p>
+      </section>
+    </div>
+  )
 }
 
 /**
@@ -1728,15 +1139,8 @@ function Overview({ status, t }: { status: OvStatus; t: (key: string) => string 
         </article>
       </div>
 
-      <div className="ov-stats">
-        <Stat label={t('memoryTotal')} value={status.memories?.total ?? null} />
-        <Stat label={t('sessionTotal')} value={status.sessions.total} />
-        <Stat label={t('queuePending')} value={status.queue.pending} />
-        <Stat label={t('queueInProgress')} value={status.queue.inProgress} />
+      {/* 计数不在这里重复：页头 KPI 行与「记忆流水线」已经给出同一组数字。 */}
       </div>
-
-      <ServerConfig status={status} t={t} />
-    </div>
   )
 }
 
@@ -1952,7 +1356,7 @@ function Tasks({
               </span>
             </Pill>
           ) : null}
-          <Button size="sm" onClick={() => onRepair([])} disabled={repairing || (counts.failed ?? 0) === 0}>
+          <Button size="sm" variant="outline" onClick={() => onRepair([])} disabled={repairing || (counts.failed ?? 0) === 0}>
             {repairing ? t('taskRepairing') : t('taskRepairStart')}
           </Button>
         </div>
@@ -1976,7 +1380,7 @@ function RepairResult({ repair, t, onDismiss }: { repair: OvRepair; t: (key: str
       <div className="ov-panelHeader">
         <h3 className="ov-panelTitle">{t('taskRepairResult')}</h3>
         <div className="ov-actions">
-          <Button size="sm" onClick={onDismiss}>
+          <Button size="sm" variant="ghost" onClick={onDismiss}>
             {t('dismiss')}
           </Button>
         </div>
@@ -2079,7 +1483,7 @@ function Components({ status, t }: { status: OvStatus; t: (key: string) => strin
 function ServerConfig({ status, t }: { status: OvStatus; t: (key: string) => string }): React.ReactNode {
   const [open, setOpen] = useState(false)
   return (
-    <div className="ov-stack">
+    <div className="ov-stack" data-ov-server-config="openviking">
       <DisclosureRow
         icon={<IconChevronDownOutlineRegular />}
         title={t('serverConfig')}
@@ -2180,15 +1584,21 @@ function formatTime(value: string): string {
 }
 
 /**
- * 注入页面样式（幂等）。
+ * 注入页面样式（按 id 幂等，但内容始终跟随当前 bundle）。
+ *
+ * 不能写成「已存在就 return」：宿主重载插件时会在同一个 document 里重新执行本模块，
+ * 上一版留下的 `<style id="openviking-settings-style">` 还在 head 里，直接 return 会让
+ * 新 CSS 永远不生效（实测：`.ovstudio` 一直停在旧规则，Studio 容器只有 150px）。
  */
 function useStyle(): void {
   useEffect(() => {
     const id = 'openviking-settings-style'
-    if (document.getElementById(id) !== null) return
-    const style = document.createElement('style')
-    style.id = id
-    style.textContent = PAGE_CSS
-    document.head.appendChild(style)
+    let style = document.getElementById(id) as HTMLStyleElement | null
+    if (style === null) {
+      style = document.createElement('style')
+      style.id = id
+      document.head.appendChild(style)
+    }
+    if (style.textContent !== PAGE_CSS) style.textContent = PAGE_CSS
   }, [])
 }

@@ -369,11 +369,8 @@ export const PAGE_CSS = `
   flex: none;
 }
 
-/* ===================== 顶部「同步」入�?=====================
- * 版式参照 dsh-context�?/9px 的紧凑间距、bg-layer-1 卡片�? * bg-layer-2 小方块（tile）、浅色主题加边框与阴影�? */
-
-/* 会话标题行右侧的状态按钮：低调的外观，悬停才出现底色�?*/
-.ovsync-chip {
+/* 顶栏芯片：只读状态 + 打开右侧栏。 */
+.ov-topChip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -393,60 +390,54 @@ export const PAGE_CSS = `
   transition: background-color var(--ds-transition-duration, 0.2s) ease-in-out;
 }
 
-.ovsync-chip:hover:not(:disabled) {
+.ov-topChip:hover:not(:disabled) {
   background: var(--dsw-alias-interactive-bg-hover);
   color: var(--dsw-alias-label-primary);
 }
 
-.ovsync-chip:disabled {
+.ov-topChip:disabled {
   cursor: default;
   opacity: 0.6;
 }
 
-.ovsync-chipText {
+.ov-topChipText {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 状态圆点：颜色只由 tone 决定�?*/
-.ovsync-dot {
+/* 状态圆点：颜色只由 tone 决定，取主题里的状态色。 */
+.ov-topChip-dot {
   flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ovsync-color, #8b949e);
+  background: var(--ov-topChip-color, var(--dsw-alias-label-secondary));
 }
 
-.ovsync-dotLg {
-  width: 8px;
-  height: 8px;
+.ov-topChip-tone-idle {
+  --ov-topChip-color: var(--dsw-alias-state-success-primary);
 }
 
-.ovsync-tone-idle {
-  --ovsync-color: #1f883d;
+.ov-topChip-tone-pending {
+  --ov-topChip-color: var(--dsw-alias-state-warn-primary);
 }
 
-.ovsync-tone-pending {
-  --ovsync-color: #bf8700;
+.ov-topChip-tone-running {
+  --ov-topChip-color: var(--dsw-alias-brand-primary-new-colorprimary-new-color);
 }
 
-.ovsync-tone-running {
-  --ovsync-color: #0969da;
+.ov-topChip-tone-error {
+  --ov-topChip-color: var(--dsw-alias-label-danger);
 }
 
-.ovsync-tone-error {
-  --ovsync-color: #cf222e;
-}
-
-/* 键盘焦点环：芯片本身是透明�?+ 无边框，宿主不一定给 button 统一 focus ring�?*/
-.ovsync-chip:focus-visible {
-  outline: 2px solid var(--dsw-alias-border-focused, #0969da);
+.ov-topChip:focus-visible {
+  outline: 2px solid var(--dsw-alias-border-focused);
   outline-offset: 2px;
 }
 
 /* ===================== 右侧栏「OpenViking」标�?===================== */
 
-/* 面板正文：复�?.ovview-root，外层只负责撑满 main 区域�?*/
+/* 面板外壳：撑满 main / 右栏，内容区自己滚动。 */
 .ovside-panel {
   display: flex;
   flex-direction: column;
@@ -454,11 +445,6 @@ export const PAGE_CSS = `
   height: 100%;
   min-height: 0;
   box-sizing: border-box;
-}
-
-.ovside-panel .ovview-root {
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 /* 右侧栏标签标题（标签页顶部那一行）�?*/
@@ -482,7 +468,7 @@ export const PAGE_CSS = `
   vertical-align: middle;
 }
 
-/* 行尾待处理数：走官方 sidebar.panellist.trailing 插槽，右对齐，不压图标�?*/
+/* 行尾失败数：走官方 sidebar.panellist.trailing 插槽，右对齐，不压图标。 */
 .ovnav-count {
   display: inline-flex;
   align-items: center;
@@ -490,6 +476,11 @@ export const PAGE_CSS = `
   min-width: 12px;
   color: var(--dsw-alias-label-tertiary);
   font-variant-numeric: tabular-nums;
+}
+
+/* 失败数用危险色，和顶栏 error tone 对齐。 */
+.ovnav-countError {
+  color: var(--dsw-alias-label-danger, #cf222e);
 }
 
 .ov-overview {
@@ -1073,7 +1064,6 @@ export const PAGE_CSS = `
   }
 }
 
-
 @media (prefers-reduced-motion: reduce) {
   .ov-pulseBeacon i,
   .ov-flowToneDot,
@@ -1122,192 +1112,16 @@ export const PAGE_CSS = `
   }
 }
 
-/* ===================== 第一页「当前会话」状态卡 ===================== */
-
-.ov-session {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-left: 3px solid var(--ovsync-color, var(--dsw-alias-border-l3, #d0d7de));
-  border-radius: var(--dsw-radius-md, 12px);
-  background: var(--dsw-alias-bg-layer-1);
-  box-sizing: border-box;
-}
-
-/* 亮色下和 .ovsync-bar 一样抬起来，避免和上方同步条糊成一块�?*/
-body:not([data-ds-dark-theme]) .ov-session {
-  box-shadow: var(--dsw-shadow-lv1), var(--dsw-shadow-lv1-blur);
-}
-
-.ov-sessionHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ov-sessionTitle {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--dsw-alias-label-primary);
-}
-
-.ov-sessionTone {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--ovsync-color, var(--dsw-alias-label-secondary));
-  white-space: nowrap;
-}
-
-.ov-sessionRows {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 6px 16px;
-  margin: 0;
-}
-
-.ov-sessionRow {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ov-sessionKey {
-  flex: none;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-}
-
-.ov-sessionValue {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--dsw-alias-label-primary);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ov-sessionError {
-  color: var(--dsw-alias-label-danger, #cf222e);
-  font-size: 12px;
-}
-
-/* 会话状态卡里的进度条：审美对齐 dsh context 的用量条—�?   细条 + 2px 圆角（不是胶囊）+ color-mix 填充 + 宽度变化走缓动，颜色�?--ovsync-color 决定�?*/
-.ov-sessionProg {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.ov-sessionProgHead {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ov-sessionProgLabel {
-  flex: none;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 10px;
-  line-height: 1.2;
-}
-
-.ov-sessionProgValue {
-  margin-left: auto;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 10px;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ov-sessionProgTrack {
-  position: relative;
-  width: 100%;
-  height: 5px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ovsync-color, #8b949e) 14%, transparent);
-}
-
-.ov-sessionProgFill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ovsync-color, #0969da) 82%, transparent);
-  /* 每次轮询拿到新百分比都滑过去，而不是跳变——这是「即时」的关键�?*/
-  transition: width 0.28s var(--ds-ease-in-out, ease-in-out);
-}
-
-/* 没有会话：不显示填充�?*/
-.ov-sessionProg[data-ov-prog='idle'] .ov-sessionProgFill {
-  display: none;
-}
-
-/* 执行中：没有可信百分比，改走一段来回滑动的不确定条�?*/
-.ov-sessionProg[data-ov-prog='run'] .ov-sessionProgFill {
-  width: 38%;
-  background: var(--ovsync-color, #0969da);
-  animation: ov-session-prog-slide 1.4s ease-in-out infinite;
-}
-
-@keyframes ov-session-prog-slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(280%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ov-sessionProgFill {
-    transition: none;
-  }
-
-  .ov-sessionProg[data-ov-prog='run'] .ov-sessionProgFill {
-    width: 100%;
-    animation: none;
-  }
-}
-
-/* 对话内的「OpenViking」标签页：铺满整块显示区、自己滚动�? * 本页激活时对话框会被隐藏（见下�?.ovview-open 规则），所以不需要为它留高度�?*/
-.ovview-root {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 16px;
-  overflow-y: auto;
-  color: var(--dsw-alias-label-primary);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* 工作室：内嵌 OpenViking Studio，占满剩余高度且自身不滚动�?*/
-.ovview-studio {
-  overflow: hidden;
-}
-
 .ovstudio {
   position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  min-height: 0;
+  /* 必须用确定高度而不是 min-height：Chrome 里列向 flex 容器只有在高度确定时
+     才会把剩余空间分给 flex 子项；只写 min-height 只会把容器撑高，iframe 仍停在
+     默认的 150px，Studio 首页被裁掉一半。 */
+  height: 560px;
+  min-height: 560px;
   overflow: hidden;
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 12px;
@@ -1340,521 +1154,243 @@ body:not([data-ds-dark-theme]) .ovstudio {
   pointer-events: none;
 }
 
-body:not([data-ds-dark-theme]) .ovview-root {
-  background: var(--dsw-static-neutral-bluish-75);
-}
-
-/* 本页激活时隐藏会话对话框，避免它压在内容上；离开本页自动恢复�?*/
-body.ovview-open [data-conversation-region='composer'] {
-  display: none !important;
-}
-
-/* 顶部同步模块：整宽卡片，左侧状态、右侧操作，左右留白对称�?*/
-.ovsync-bar {
+/* ---- 进度原语（Task 5）：顶部芯片 / 右侧会话面板 / 左侧全局页共用 ---- */
+/* 只新增本段选择器，不覆盖已有的 .ov-* 规则。颜色只用 --dsw-alias-* 令牌。 */
+.ov-meter {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  flex: none;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--ovsync-color, #8b949e);
-  border-radius: 12px;
-  background-color: var(--dsw-alias-bg-layer-1);
-  background-image: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--ovsync-color, #8b949e) 14%, transparent),
-    transparent 55%
-  );
-}
-
-body:not([data-ds-dark-theme]) .ovsync-bar {
-  background-color: var(--dsw-static-neutral-bluish-00, #ffffff);
-  box-shadow: var(--dsw-shadow-lv1), var(--dsw-shadow-lv1-blur);
-}
-
-.ovsync-barMain {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 320px;
+  gap: 6px;
   min-width: 0;
-}
-
-.ovsync-barText {
-  min-width: 0;
-}
-
-.ovsync-barTitle {
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ovsync-barMeta {
-  overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
+  max-width: 100%;
+  color: var(--dsw-alias-label-secondary);
   font-size: 11px;
-  line-height: 16px;
-  text-overflow: ellipsis;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-meterLabel,
+.ov-meterText {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.ov-meterText {
   white-space: nowrap;
 }
 
-.ovsync-barActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-}
-
-/* 「立即提交」：主色按钮，比次要操作更醒目�?*/
-.ovsync-commitBtn {
-  height: 32px;
-  box-sizing: border-box;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--dsw-alias-button-primary-fill);
-  color: var(--dsw-alias-label-primary-foreground);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: filter var(--ds-transition-duration, 0.2s) ease-in-out;
-}
-
-.ovsync-commitBtn:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-
-.ovsync-commitBtn:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-
-/* 次要按钮：只提交不压缩�?*/
-.ovsync-commitBtnSecondary {
-  background: transparent;
-  border: 1px solid var(--dsw-alias-border-default, var(--ovsync-color, #8b949e));
-  color: var(--dsw-alias-label-primary);
-  font-weight: 500;
-}
-
-.ovsync-commitBtnSecondary:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover);
-  filter: none;
-}
-
-/* 手动提交后的进度指示：一条会动的进度�?+ 状态文字�?*/
-.ovsync-progress {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.ovsync-progressTrack {
+.ov-meterTrack {
   position: relative;
-  flex: 1 1 auto;
-  height: 4px;
+  flex: 1 1 96px;
+  min-width: 48px;
+  max-width: 100%;
+  height: 5px;
   overflow: hidden;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--ovsync-color, #8b949e) 22%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--dsw-alias-border-l3) 60%, transparent);
 }
 
-.ovsync-progressFill {
+.ov-meterFill {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  width: 38%;
-  border-radius: 999px;
-  background: var(--ovsync-color, #0969da);
-  animation: ovsync-progress-slide 1.4s ease-in-out infinite;
+  border-radius: 2px;
+  background: var(--dsw-alias-state-business-primary);
+  transition: width 0.28s ease-in-out;
 }
 
-@keyframes ovsync-progress-slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(280%);
-  }
+/* 色调：idle 绿、pending 黄、running 蓝、error 红，和状态点保持一致。 */
+.ov-meter[data-tone='idle'] .ov-meterFill {
+  background: var(--dsw-alias-state-success-primary);
 }
 
-.ovsync-progressText {
-  flex: none;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
+.ov-meter[data-tone='pending'] .ov-meterFill {
+  background: var(--dsw-alias-state-warn-primary);
 }
 
-.ovsync-progress-failed .ovsync-progressText {
-  color: #cf222e;
+.ov-meter[data-tone='running'] .ov-meterFill {
+  background: var(--dsw-alias-state-business-primary);
 }
 
-/* 顶部按钮：任务执行中用旋转圆环代替实心圆点�?*/
-.ovsync-dotBusy {
-  border: 1.5px solid color-mix(in srgb, var(--ovsync-color, #0969da) 30%, transparent);
-  border-top-color: var(--ovsync-color, #0969da);
-  background: transparent;
-  animation: ovsync-spin 0.9s linear infinite;
+.ov-meter[data-tone='error'] .ov-meterFill {
+  background: var(--dsw-alias-state-error-primary);
 }
 
-@keyframes ovsync-spin {
-  to {
-    transform: rotate(360deg);
-  }
+/* 阈值未知：没有轨道，数字用次要色，不暗示任何百分比。 */
+.ov-meter[data-ov-meter='unknown'] .ov-meterText {
+  color: var(--dsw-alias-label-tertiary);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ovsync-progressFill,
-  .ovsync-dotBusy {
-    animation: none;
-  }
+.ov-meter[data-compact='true'] {
+  gap: 4px;
+  font-size: 10px;
 }
 
-/* ============ 旧的左右两栏布局（保留样式，当前页面已改用顶部同步条�?============ */
-.ovsync-root {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-sizing: border-box;
-  height: 100%;
-  padding: 7px;
-  overflow-y: auto;
-  color: var(--dsw-alias-label-primary);
-  font-size: 13px;
-  line-height: 1.5;
+.ov-meter[data-compact='true'] .ov-meterTrack {
+  flex-basis: 72px;
+  height: 4px;
 }
 
-body:not([data-ds-dark-theme]) .ovsync-root {
-  padding: 9px;
-  background: var(--dsw-static-neutral-bluish-75);
-}
-
-/* 居中的内容行：状态在左、提交在右；窄窗口自动折成上下两段�? * 不设最大宽�?—�?窗口拉宽时两块一起铺满�?*/
-.ovsync-shell {
+.ov-stageTrail {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  justify-content: center;
-  gap: 7px;
-  width: 100%;
-  max-width: none;
-  margin: 0 auto;
-  padding-bottom: 8px;
-}
-
-body:not([data-ds-dark-theme]) .ovsync-shell {
-  gap: 9px;
-}
-
-.ovsync-centered {
-  justify-content: center;
-  text-align: center;
-}
-
-/* 提交区：单独框起来，让「立即提交」成为整页最显眼的入口�?*/
-.ovsync-cta {
-  display: flex;
-  flex: 0 1 340px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 240px;
-  max-width: 380px;
-  box-sizing: border-box;
-  padding: 18px 16px 16px;
-  border: 1px solid var(--ovsync-color, #8b949e);
-  border-radius: 12px;
-  /* 底色与配图分开写：即使渐变不被支持，底色仍在，块不会消失�?*/
-  background-color: var(--dsw-alias-bg-layer-1);
-  background-image: linear-gradient(
-    color-mix(in srgb, var(--ovsync-color, #8b949e) 18%, transparent),
-    transparent 72%
-  );
-}
-
-body:not([data-ds-dark-theme]) .ovsync-cta {
-  background-color: var(--dsw-static-neutral-bluish-00, #ffffff);
-  box-shadow: var(--dsw-shadow-lv1), var(--dsw-shadow-lv1-blur);
-}
-
-.ovsync-ctaHead {
-  display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-}
-
-.ovsync-ctaState {
-  white-space: nowrap;
-}
-
-.ovsync-ctaButton {
-  min-width: 168px;
-  height: 38px;
-  box-sizing: border-box;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--dsw-alias-button-primary-fill);
-  color: var(--dsw-alias-label-primary-foreground);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: filter var(--ds-transition-duration, 0.2s) ease-in-out, transform 0.06s ease-out;
-}
-
-.ovsync-ctaButton:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-
-.ovsync-ctaButton:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.ovsync-ctaButton:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-
-.ovsync-ctaHint {
+  min-width: 0;
   max-width: 100%;
-  color: var(--dsw-alias-label-tertiary);
-  font-size: 11px;
-  line-height: 16px;
-  text-align: center;
-}
-
-.ovsync-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--dsw-alias-label-tertiary);
-  font-size: 11px;
-}
-
-.ovsync-card {
-  box-sizing: border-box;
-  flex: 1 1 420px;
-  min-width: 0;
-  margin-bottom: 0;
-  padding: 7px 8px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 10px;
-  background-color: var(--dsw-alias-bg-layer-1);
-}
-
-body:not([data-ds-dark-theme]) .ovsync-card {
-  padding: 8px 9px;
-  border-radius: 12px;
-  box-shadow: var(--dsw-shadow-lv1), var(--dsw-shadow-lv1-blur);
-}
-
-.ovsync-cardTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-weight: 600;
-}
-
-body:not([data-ds-dark-theme]) .ovsync-cardTitle {
-  margin-bottom: 9px;
-  padding-bottom: 7px;
-  border-bottom: 0.5px solid var(--dsw-alias-border-l4);
-}
-
-.ovsync-cardTitleText {
-  flex: none;
-  white-space: nowrap;
-}
-
-.ovsync-cardSub {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
-  font-weight: 400;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ovsync-cardCtl {
-  margin-left: auto;
-  flex: none;
-}
-
-/* 三格指标：背景用 layer-2，与 dsh-context �?stat 块一致�?*/
-.ovsync-tiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-bottom: 10px;
-}
-
-body:not([data-ds-dark-theme]) .ovsync-tiles {
-  gap: 9px;
-}
-
-.ovsync-tile {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 96px;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border-radius: 8px;
-  /* 浅色主题�?layer-1/2 同为白色，指标块会看不见，这里显式用灰底�?*/
-  background-color: var(--dsw-alias-bg-layer-3);
-}
-
-body:not([data-ds-dark-theme]) .ovsync-tile {
-  background-color: var(--dsw-static-neutral-bluish-75, #f3f4f6);
-  box-shadow: var(--dsw-shadow-lv1);
-}
-
-.ovsync-tileValue {
-  overflow: hidden;
-  color: var(--dsw-alias-label-primary);
-  font-size: 18px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 24px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ovsync-tileValueClock {
-  font-size: 14px;
-  line-height: 24px;
-}
-
-.ovsync-tileLabel {
-  overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
-  font-size: 11px;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ovsync-meter {
-  height: 4px;
-  margin-bottom: 10px;
-  overflow: hidden;
-  border-radius: 2px;
-  background-color: var(--dsw-alias-bg-layer-3);
-}
-
-body:not([data-ds-dark-theme]) .ovsync-meter {
-  background-color: var(--dsw-static-neutral-bluish-75, #f3f4f6);
-}
-
-.ovsync-meterFill {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--ovsync-color, #8b949e);
-  transition: width 0.2s ease-in-out;
-}
-
-.ovsync-session {
-  margin-bottom: 8px;
-  overflow: hidden;
-  color: var(--dsw-alias-label-tertiary);
-  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ovsync-alert {
-  margin-bottom: 8px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-  line-height: 18px;
-  word-break: break-word;
-}
-
-.ovsync-alertOk {
-  color: var(--dsw-alias-state-business-primary);
-}
-
-.ovsync-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.ovsync-footHint {
-  min-width: 0;
-  flex: 1 1 auto;
-  color: var(--dsw-alias-label-tertiary);
   font-size: 11px;
-  line-height: 16px;
+  line-height: 1.2;
 }
 
-.ovsync-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ovsync-row {
-  display: flex;
+.ov-stageTrailStep {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
-  padding: 5px 2px;
-  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
 }
 
-.ovsync-rowMain {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  align-items: baseline;
-  gap: 8px;
+.ov-stageTrailStep[data-state='done'] {
+  color: var(--dsw-alias-label-secondary);
 }
 
-.ovsync-rowDot {
+.ov-stageTrailStep[data-state='active'] {
+  color: var(--dsw-alias-label-primary);
+}
+
+.ov-stageTrailDot {
   flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ovsync-color, #8b949e);
+  background: var(--dsw-alias-border-l3);
 }
 
-.ovsync-rowType {
+.ov-stageTrailStep[data-state='done'] .ov-stageTrailDot {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.ov-stageTrailStep[data-state='active'] .ov-stageTrailDot {
+  background: var(--dsw-alias-state-business-primary);
+  animation: ov-stage-trail-pulse 1.4s ease-in-out infinite;
+}
+
+.ov-stageTrailStep[data-state='waiting'] .ov-stageTrailDot {
+  background: var(--dsw-alias-border-l3);
+}
+
+/* 步与步之间的箭头用伪元素画，不额外占 DOM。 */
+.ov-stageTrailStep + .ov-stageTrailStep::before {
+  content: '→';
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.ov-stageTrail[data-compact='true'] {
+  gap: 4px;
+  font-size: 10px;
+}
+
+@keyframes ov-stage-trail-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.ov-statusDot {
+  display: inline-block;
   flex: none;
-  color: var(--dsw-alias-label-primary);
-  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dsw-alias-label-tertiary);
 }
 
-.ovsync-rowMeta {
+.ov-statusDot[data-ov-status-dot='idle'] {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.ov-statusDot[data-ov-status-dot='pending'] {
+  background: var(--dsw-alias-state-warn-primary);
+}
+
+.ov-statusDot[data-ov-status-dot='running'] {
+  background: var(--dsw-alias-state-business-primary);
+}
+
+.ov-statusDot[data-ov-status-dot='error'] {
+  background: var(--dsw-alias-state-error-primary);
+}
+
+.ov-statusDotPulse {
+  animation: ov-status-dot-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ov-status-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-meterFill {
+    transition: none;
+  }
+
+  .ov-stageTrailStep[data-state='active'] .ov-stageTrailDot,
+  .ov-statusDotPulse {
+    animation: none;
+  }
+}
+
+/* ---- 会话操作台（A 方案 · 右侧窄栏，Task 7） ---- */
+
+.ov-sessionPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   min-width: 0;
+  padding: 12px;
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--font-sans);
+}
+
+.ov-sessionPanelHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ov-sessionPanelHeadText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ov-sessionPanelTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ov-sessionPanelId {
+  margin: 0;
   overflow: hidden;
   color: var(--dsw-alias-label-tertiary);
   font-size: 11px;
@@ -1862,15 +1398,255 @@ body:not([data-ds-dark-theme]) .ovsync-meter {
   white-space: nowrap;
 }
 
-.ovsync-rowValue {
-  flex: none;
+.ov-sessionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
   color: var(--dsw-alias-label-secondary);
   font-size: 11px;
 }
 
-.ovsync-empty {
-  padding: 6px 2px;
+.ov-sessionMetaRow {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ov-sessionMetaRow dt,
+.ov-sessionMetaRow dd {
+  margin: 0;
+}
+
+.ov-sessionMetaRow dd {
+  color: var(--dsw-alias-label-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-sessionError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--dsw-radius-sm, 6px);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 11px;
+}
+
+.ov-sessionErrorText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-sessionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ov-sessionRecent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+
+.ov-sessionRecentTitle {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ov-sessionRecentItem {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
   color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.ov-sessionRecentItem span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-sessionRecentItem span:first-child {
+  color: var(--dsw-alias-label-primary);
+}
+
+/* 左侧栏全局页：页头 + KPI + 当前会话速览 + 流水线 + 状态子页。
+ * 桌面端铺满 main；窄屏（分栏收起）时同一套 DOM 自动换行，不做第二套布局。 */
+.ov-global {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  /* 允许在 .ovside-panel（height:100%）里收缩，并在内容超高时自己滚动；
+     否则 Studio 这类固定高度的内容会被宿主直接裁掉且滚不出来。 */
+  min-height: 0;
+  padding: 20px 24px 32px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.ov-globalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ov-globalHeading {
+  min-width: 0;
+}
+
+.ov-globalTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ov-globalKpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.ov-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-md, 12px);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.ov-kpiValue {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-primary);
+}
+
+.ov-kpiLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.ov-sessionMini {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-md, 12px);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.ov-sessionMiniHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ov-sessionMiniTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ov-sessionMiniId {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-mono);
+  font-size: 11px;
+}
+
+.ov-sessionMiniActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ov-globalView {
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .ov-global {
+    padding: 16px 16px 24px;
+  }
+}
+
+.ov-settings {
+  gap: 14px;
+}
+
+.ov-settingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md, 12px);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.ov-settingTitle {
+  margin: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.ov-settingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+/* 「测试连接」的结果行：没有它，按钮点完看不出成功还是失败。 */
+.ov-testResult {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.ov-testResult[data-ov-test-result='failed'] {
+  color: var(--dsw-alias-label-danger, var(--dsw-alias-label-secondary));
+}
+
+.ov-settingsReadonly {
+  color: var(--dsw-alias-label-tertiary);
 }
 `

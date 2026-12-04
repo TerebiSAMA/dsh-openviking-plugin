@@ -8,3 +8,6 @@ tools/node_modules/
 check*.txt
 out.txt
 err.txt
+
+# 子智能体的工作区快照（task-N brief/report/checkpoints，约 300 个文件 5 MB，纯本地留档）
+.superpowers/

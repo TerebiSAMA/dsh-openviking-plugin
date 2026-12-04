@@ -33,7 +33,7 @@ window.__ModuleLoader__.load({
     ));
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-    // src/client.tsx
+    // ../src/client.tsx
     var client_exports = {};
     __export(client_exports, {
       apply: () => apply,
@@ -41,10 +41,10 @@ window.__ModuleLoader__.load({
     });
     module.exports = __toCommonJS(client_exports);
     var React = __toESM(require("react"), 1);
-    var import_react = require("react");
+    var import_react2 = require("react");
     var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 
-    // src/locales.ts
+    // ../src/locales.ts
     var en = {
       nav: "OpenViking",
       title: "OpenViking status",
@@ -110,13 +110,23 @@ window.__ModuleLoader__.load({
       dismiss: "Dismiss",
       viewOvsync: "OpenViking",
       navChipHint: "OpenViking \xB7 Memory sync for this conversation. Click to compact & sync.",
-      navNoSession: "OpenViking",
+      topChipHint: "OpenViking \xB7 Memory sync status of this conversation. Click to open the side panel.",
+      navNoSession: "No session",
       navConnecting: "Connecting\u2026",
       navOffline: "Offline",
       sidePanel: "OpenViking",
       sidePanelDesc: "Sync status of this conversation, plus memory, tasks and service health.",
       navOverview: "OpenViking overview",
       navOverviewDesc: "Pending queue and sync progress at a glance.",
+      navFailedDesc: "Failed tasks across conversations.",
+      globalTitle: "OpenViking overview",
+      globalDesc: "Queue and memory across conversations; the current conversation stays in view while details move to the side panel.",
+      globalSessions: "Conversations",
+      globalPending: "Pending",
+      globalRunning: "Running",
+      globalMemories: "Memories",
+      globalFailed: "Failed tasks",
+      openRightPanel: "Open side panel",
       currentStep: "Current step",
       stepIdle: "Idle",
       flowTitle: "Memory pipeline",
@@ -176,6 +186,15 @@ window.__ModuleLoader__.load({
       syncRecentTitle: "Recent commit",
       syncCommits: "Commits",
       syncNever: "never",
+      sessionPanelTitle: "Current session",
+      sessionPanelDesc: "Compact, commit and recent tasks for this conversation.",
+      syncAndCompact: "Compact & sync",
+      commitOnly: "Commit only",
+      retry: "Retry",
+      pendingTokens: "Pending tokens",
+      commits: "Commits",
+      lastCommit: "Last commit",
+      recentSessionTasks: "Recent tasks in this session",
       tasks: "Task center",
       tasksHint: "Background task overview: queued session commits, content writes and other work, with failures and one-click repair.",
       taskTotal: "Tasks",
@@ -223,7 +242,17 @@ window.__ModuleLoader__.load({
       taskAdviceBudget: "Extraction hit the output-token budget: raise vlm.max_tokens on the server, or narrow the capture batch on the DSH side.",
       taskAdviceTimeout: "The VLM call timed out: check the model service or raise vlm.timeout on the server.",
       taskAdviceCancelled: "The task was cancelled; ignore it if no retry is needed.",
-      taskAdviceUnknown: "Unrecognized error: retry once and inspect the new error message."
+      taskAdviceUnknown: "Unrecognized error: retry once and inspect the new error message.",
+      settingsTitle: "Settings",
+      settingsDesc: "Connection and diagnostics for OpenViking. Writing memories happens in the conversation panel; this page only reads.",
+      settingsReadonly: "Read-only: every value here mirrors the server. Changing the threshold or capture mode requires an ov.conf update on the server.",
+      testConnection: "Test connection",
+      testOk: "Connection succeeded",
+      testFailed: "Connection failed",
+      connection: "Connection",
+      logs: "Logs",
+      settingsLogsHint: "Logs stay in the host process. Recent failures and task details live on the OpenViking overview page in the left sidebar.",
+      notConnected: "Not connected"
     };
     var zh = {
       nav: "OpenViking",
@@ -290,13 +319,23 @@ window.__ModuleLoader__.load({
       dismiss: "\u5173\u95ED",
       viewOvsync: "OpenViking",
       navChipHint: "OpenViking \xB7 \u5F53\u524D\u5BF9\u8BDD\u7684\u8BB0\u5FC6\u540C\u6B65\u72B6\u6001\uFF0C\u70B9\u51FB\u538B\u7F29\u5E76\u63D0\u4EA4\u3002",
-      navNoSession: "OpenViking",
+      topChipHint: "OpenViking \xB7 \u5F53\u524D\u5BF9\u8BDD\u7684\u8BB0\u5FC6\u540C\u6B65\u72B6\u6001\uFF0C\u70B9\u51FB\u6253\u5F00\u53F3\u4FA7\u680F\u64CD\u4F5C\u53F0\u3002",
+      navNoSession: "\u65E0\u4F1A\u8BDD",
       navConnecting: "\u8FDE\u63A5\u4E2D\u2026",
       navOffline: "\u670D\u52A1\u672A\u8FDE\u63A5",
       sidePanel: "OpenViking",
       sidePanelDesc: "\u5F53\u524D\u5BF9\u8BDD\u7684\u540C\u6B65\u72B6\u6001\uFF0C\u4EE5\u53CA\u8BB0\u5FC6\u3001\u4EFB\u52A1\u548C\u670D\u52A1\u5065\u5EB7\u3002",
       navOverview: "OpenViking \u4F1A\u8BDD\u6982\u89C8",
       navOverviewDesc: "\u4E00\u773C\u770B\u5230\u5F85\u5904\u7406\u961F\u5217\u548C\u540C\u6B65\u8FDB\u5EA6\u3002",
+      navFailedDesc: "\u5168\u5C40\u5931\u8D25\u4EFB\u52A1",
+      globalTitle: "OpenViking \u603B\u89C8",
+      globalDesc: "\u8DE8\u4F1A\u8BDD\u770B\u961F\u5217\u4E0E\u8BB0\u5FC6\u603B\u91CF\uFF1B\u5F53\u524D\u4F1A\u8BDD\u4FDD\u6301\u53EF\u89C1\uFF0C\u63D0\u4EA4\u7EC6\u8282\u4EA4\u7ED9\u53F3\u4FA7\u680F\u3002",
+      globalSessions: "\u4F1A\u8BDD\u603B\u6570",
+      globalPending: "\u5F85\u5904\u7406",
+      globalRunning: "\u5904\u7406\u4E2D",
+      globalMemories: "\u8BB0\u5FC6\u6761\u76EE",
+      globalFailed: "\u5931\u8D25\u4EFB\u52A1",
+      openRightPanel: "\u6253\u5F00\u53F3\u4FA7\u680F",
       currentStep: "\u5F53\u524D\u6B65\u9AA4",
       stepIdle: "\u7A7A\u95F2",
       flowTitle: "\u8BB0\u5FC6\u6D41\u6C34\u7EBF",
@@ -356,6 +395,15 @@ window.__ModuleLoader__.load({
       studioNoUrl: "\u5148\u914D\u7F6E\u670D\u52A1\u5730\u5740\uFF0C\u624D\u80FD\u6253\u5F00\u5DE5\u4F5C\u5BA4\u3002",
       syncCommits: "\u7D2F\u8BA1\u63D0\u4EA4",
       syncNever: "\u6682\u65E0",
+      sessionPanelTitle: "\u5F53\u524D\u4F1A\u8BDD",
+      sessionPanelDesc: "\u538B\u7F29\u3001\u63D0\u4EA4\u4E0E\u6700\u8FD1\u4EFB\u52A1\u3002",
+      syncAndCompact: "\u538B\u7F29\u5E76\u540C\u6B65",
+      commitOnly: "\u4EC5\u63D0\u4EA4",
+      retry: "\u91CD\u8BD5",
+      pendingTokens: "\u5F85\u5904\u7406 Token",
+      commits: "\u7D2F\u8BA1\u63D0\u4EA4",
+      lastCommit: "\u4E0A\u6B21\u63D0\u4EA4",
+      recentSessionTasks: "\u672C\u4F1A\u8BDD\u6700\u8FD1\u4EFB\u52A1",
       tasks: "\u4EFB\u52A1\u4E2D\u5FC3",
       tasksHint: "\u540E\u53F0\u4EFB\u52A1\u6982\u51B5\uFF1A\u4F1A\u8BDD\u63D0\u4EA4\u3001\u5185\u5BB9\u5199\u5165\u7B49\u6392\u961F\u4EFB\u52A1\u7684\u6267\u884C\u4E0E\u5931\u8D25\u60C5\u51B5\u3002",
       taskTotal: "\u4EFB\u52A1\u603B\u6570",
@@ -403,7 +451,17 @@ window.__ModuleLoader__.load({
       taskAdviceBudget: "\u62BD\u53D6\u8F93\u51FA\u8D85\u51FA token \u9884\u7B97\uFF1A\u63D0\u9AD8\u670D\u52A1\u7AEF vlm.max_tokens\uFF0C\u6216\u5148\u5728 DSH \u4FA7\u6536\u7A84\u6355\u83B7\u6279\u6B21\u3002",
       taskAdviceTimeout: "VLM \u8C03\u7528\u8D85\u65F6\uFF1A\u68C0\u67E5\u6A21\u578B\u670D\u52A1\u53EF\u7528\u6027\uFF0C\u6216\u63D0\u9AD8\u670D\u52A1\u7AEF vlm.timeout\u3002",
       taskAdviceCancelled: "\u4EFB\u52A1\u88AB\u53D6\u6D88\uFF1B\u786E\u8BA4\u65E0\u9700\u91CD\u8DD1\u5373\u53EF\u5FFD\u7565\u3002",
-      taskAdviceUnknown: "\u672A\u8BC6\u522B\u7684\u9519\u8BEF\uFF1A\u53EF\u5148\u91CD\u8DD1\u4E00\u6B21\u5E76\u67E5\u770B\u65B0\u7684\u9519\u8BEF\u4FE1\u606F\u3002"
+      taskAdviceUnknown: "\u672A\u8BC6\u522B\u7684\u9519\u8BEF\uFF1A\u53EF\u5148\u91CD\u8DD1\u4E00\u6B21\u5E76\u67E5\u770B\u65B0\u7684\u9519\u8BEF\u4FE1\u606F\u3002",
+      settingsTitle: "\u8BBE\u7F6E",
+      settingsDesc: "OpenViking \u7684\u8FDE\u63A5\u4E0E\u8BCA\u65AD\u3002\u5199\u5165\u8BB0\u5FC6\u5728\u4F1A\u8BDD\u9762\u677F\u91CC\u5B8C\u6210\uFF0C\u8FD9\u4E00\u9875\u53EA\u8BFB\u3002",
+      settingsReadonly: "\u53EA\u8BFB\uFF1A\u8FD9\u91CC\u6240\u6709\u503C\u90FD\u6765\u81EA\u670D\u52A1\u7AEF\u3002\u8981\u6539\u9608\u503C\u6216\u6355\u83B7\u6A21\u5F0F\uFF0C\u9700\u8981\u5728\u670D\u52A1\u7AEF\u66F4\u65B0 ov.conf\u3002",
+      testConnection: "\u6D4B\u8BD5\u8FDE\u63A5",
+      testOk: "\u8FDE\u63A5\u6210\u529F",
+      testFailed: "\u8FDE\u63A5\u5931\u8D25",
+      connection: "\u8FDE\u63A5",
+      logs: "\u65E5\u5FD7",
+      settingsLogsHint: "\u65E5\u5FD7\u5728\u5BBF\u4E3B\u8FDB\u7A0B\u91CC\uFF1B\u6700\u8FD1\u7684\u5931\u8D25\u4E0E\u4EFB\u52A1\u8BE6\u60C5\u8BF7\u5230\u5DE6\u4FA7\u680F\u7684 OpenViking \u6982\u89C8\u9875\u67E5\u770B\u3002",
+      notConnected: "\u672A\u8FDE\u63A5"
     };
     var ja = en;
     var es = en;
@@ -412,7 +470,7 @@ window.__ModuleLoader__.load({
     var ru = en;
     var pt = en;
 
-    // src/styles.ts
+    // ../src/styles.ts
     var PAGE_CSS = `
     .ov-page {
       display: flex;
@@ -779,11 +837,8 @@ window.__ModuleLoader__.load({
       flex: none;
     }
 
-    /* ===================== \u9876\u90E8\u300C\u540C\u6B65\u300D\u5165\uFFFD?=====================
-     * \u7248\u5F0F\u53C2\u7167 dsh-context\uFFFD?/9px \u7684\u7D27\u51D1\u95F4\u8DDD\u3001bg-layer-1 \u5361\u7247\uFFFD? * bg-layer-2 \u5C0F\u65B9\u5757\uFF08tile\uFF09\u3001\u6D45\u8272\u4E3B\u9898\u52A0\u8FB9\u6846\u4E0E\u9634\u5F71\uFFFD? */
-
-    /* \u4F1A\u8BDD\u6807\u9898\u884C\u53F3\u4FA7\u7684\u72B6\u6001\u6309\u94AE\uFF1A\u4F4E\u8C03\u7684\u5916\u89C2\uFF0C\u60AC\u505C\u624D\u51FA\u73B0\u5E95\u8272\uFFFD?*/
-    .ovsync-chip {
+    /* \u9876\u680F\u82AF\u7247\uFF1A\u53EA\u8BFB\u72B6\u6001 + \u6253\u5F00\u53F3\u4FA7\u680F\u3002 */
+    .ov-topChip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -803,60 +858,54 @@ window.__ModuleLoader__.load({
       transition: background-color var(--ds-transition-duration, 0.2s) ease-in-out;
     }
 
-    .ovsync-chip:hover:not(:disabled) {
+    .ov-topChip:hover:not(:disabled) {
       background: var(--dsw-alias-interactive-bg-hover);
       color: var(--dsw-alias-label-primary);
     }
 
-    .ovsync-chip:disabled {
+    .ov-topChip:disabled {
       cursor: default;
       opacity: 0.6;
     }
 
-    .ovsync-chipText {
+    .ov-topChipText {
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* \u72B6\u6001\u5706\u70B9\uFF1A\u989C\u8272\u53EA\u7531 tone \u51B3\u5B9A\uFFFD?*/
-    .ovsync-dot {
+    /* \u72B6\u6001\u5706\u70B9\uFF1A\u989C\u8272\u53EA\u7531 tone \u51B3\u5B9A\uFF0C\u53D6\u4E3B\u9898\u91CC\u7684\u72B6\u6001\u8272\u3002 */
+    .ov-topChip-dot {
       flex: none;
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--ovsync-color, #8b949e);
+      background: var(--ov-topChip-color, var(--dsw-alias-label-secondary));
     }
 
-    .ovsync-dotLg {
-      width: 8px;
-      height: 8px;
+    .ov-topChip-tone-idle {
+      --ov-topChip-color: var(--dsw-alias-state-success-primary);
     }
 
-    .ovsync-tone-idle {
-      --ovsync-color: #1f883d;
+    .ov-topChip-tone-pending {
+      --ov-topChip-color: var(--dsw-alias-state-warn-primary);
     }
 
-    .ovsync-tone-pending {
-      --ovsync-color: #bf8700;
+    .ov-topChip-tone-running {
+      --ov-topChip-color: var(--dsw-alias-brand-primary-new-colorprimary-new-color);
     }
 
-    .ovsync-tone-running {
-      --ovsync-color: #0969da;
+    .ov-topChip-tone-error {
+      --ov-topChip-color: var(--dsw-alias-label-danger);
     }
 
-    .ovsync-tone-error {
-      --ovsync-color: #cf222e;
-    }
-
-    /* \u952E\u76D8\u7126\u70B9\u73AF\uFF1A\u82AF\u7247\u672C\u8EAB\u662F\u900F\u660E\uFFFD?+ \u65E0\u8FB9\u6846\uFF0C\u5BBF\u4E3B\u4E0D\u4E00\u5B9A\u7ED9 button \u7EDF\u4E00 focus ring\uFFFD?*/
-    .ovsync-chip:focus-visible {
-      outline: 2px solid var(--dsw-alias-border-focused, #0969da);
+    .ov-topChip:focus-visible {
+      outline: 2px solid var(--dsw-alias-border-focused);
       outline-offset: 2px;
     }
 
     /* ===================== \u53F3\u4FA7\u680F\u300COpenViking\u300D\u6807\uFFFD?===================== */
 
-    /* \u9762\u677F\u6B63\u6587\uFF1A\u590D\uFFFD?.ovview-root\uFF0C\u5916\u5C42\u53EA\u8D1F\u8D23\u6491\u6EE1 main \u533A\u57DF\uFFFD?*/
+    /* \u9762\u677F\u5916\u58F3\uFF1A\u6491\u6EE1 main / \u53F3\u680F\uFF0C\u5185\u5BB9\u533A\u81EA\u5DF1\u6EDA\u52A8\u3002 */
     .ovside-panel {
       display: flex;
       flex-direction: column;
@@ -864,11 +913,6 @@ window.__ModuleLoader__.load({
       height: 100%;
       min-height: 0;
       box-sizing: border-box;
-    }
-
-    .ovside-panel .ovview-root {
-      flex: 1 1 auto;
-      min-height: 0;
     }
 
     /* \u53F3\u4FA7\u680F\u6807\u7B7E\u6807\u9898\uFF08\u6807\u7B7E\u9875\u9876\u90E8\u90A3\u4E00\u884C\uFF09\uFFFD?*/
@@ -892,7 +936,7 @@ window.__ModuleLoader__.load({
       vertical-align: middle;
     }
 
-    /* \u884C\u5C3E\u5F85\u5904\u7406\u6570\uFF1A\u8D70\u5B98\u65B9 sidebar.panellist.trailing \u63D2\u69FD\uFF0C\u53F3\u5BF9\u9F50\uFF0C\u4E0D\u538B\u56FE\u6807\uFFFD?*/
+    /* \u884C\u5C3E\u5931\u8D25\u6570\uFF1A\u8D70\u5B98\u65B9 sidebar.panellist.trailing \u63D2\u69FD\uFF0C\u53F3\u5BF9\u9F50\uFF0C\u4E0D\u538B\u56FE\u6807\u3002 */
     .ovnav-count {
       display: inline-flex;
       align-items: center;
@@ -900,6 +944,11 @@ window.__ModuleLoader__.load({
       min-width: 12px;
       color: var(--dsw-alias-label-tertiary);
       font-variant-numeric: tabular-nums;
+    }
+
+    /* \u5931\u8D25\u6570\u7528\u5371\u9669\u8272\uFF0C\u548C\u9876\u680F error tone \u5BF9\u9F50\u3002 */
+    .ovnav-countError {
+      color: var(--dsw-alias-label-danger, #cf222e);
     }
 
     .ov-overview {
@@ -1483,7 +1532,6 @@ window.__ModuleLoader__.load({
       }
     }
 
-
     @media (prefers-reduced-motion: reduce) {
       .ov-pulseBeacon i,
       .ov-flowToneDot,
@@ -1532,192 +1580,16 @@ window.__ModuleLoader__.load({
       }
     }
 
-    /* ===================== \u7B2C\u4E00\u9875\u300C\u5F53\u524D\u4F1A\u8BDD\u300D\u72B6\u6001\u5361 ===================== */
-
-    .ov-session {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px;
-      border: 0.5px solid var(--dsw-alias-border-l2);
-      border-left: 3px solid var(--ovsync-color, var(--dsw-alias-border-l3, #d0d7de));
-      border-radius: var(--dsw-radius-md, 12px);
-      background: var(--dsw-alias-bg-layer-1);
-      box-sizing: border-box;
-    }
-
-    /* \u4EAE\u8272\u4E0B\u548C .ovsync-bar \u4E00\u6837\u62AC\u8D77\u6765\uFF0C\u907F\u514D\u548C\u4E0A\u65B9\u540C\u6B65\u6761\u7CCA\u6210\u4E00\u5757\uFFFD?*/
-    body:not([data-ds-dark-theme]) .ov-session {
-      box-shadow: var(--dsw-shadow-lv1), var(--dsw-shadow-lv1-blur);
-    }
-
-    .ov-sessionHead {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .ov-sessionTitle {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--dsw-alias-label-primary);
-    }
-
-    .ov-sessionTone {
-      margin-left: auto;
-      font-size: 12px;
-      color: var(--ovsync-color, var(--dsw-alias-label-secondary));
-      white-space: nowrap;
-    }
-
-    .ov-sessionRows {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 6px 16px;
-      margin: 0;
-    }
-
-    .ov-sessionRow {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .ov-sessionKey {
-      flex: none;
-      color: var(--dsw-alias-label-secondary);
-      font-size: 12px;
-    }
-
-    .ov-sessionValue {
-      min-width: 0;
-      margin: 0;
-      overflow: hidden;
-      color: var(--dsw-alias-label-primary);
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ov-sessionError {
-      color: var(--dsw-alias-label-danger, #cf222e);
-      font-size: 12px;
-    }
-
-    /* \u4F1A\u8BDD\u72B6\u6001\u5361\u91CC\u7684\u8FDB\u5EA6\u6761\uFF1A\u5BA1\u7F8E\u5BF9\u9F50 dsh context \u7684\u7528\u91CF\u6761\u2014\uFFFD?   \u7EC6\u6761 + 2px \u5706\u89D2\uFF08\u4E0D\u662F\u80F6\u56CA\uFF09+ color-mix \u586B\u5145 + \u5BBD\u5EA6\u53D8\u5316\u8D70\u7F13\u52A8\uFF0C\u989C\u8272\uFFFD?--ovsync-color \u51B3\u5B9A\uFFFD?*/
-    .ov-sessionProg {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .ov-sessionProgHead {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .ov-sessionProgLabel {
-      flex: none;
-      color: var(--dsw-alias-label-secondary);
-      font-size: 10px;
-      line-height: 1.2;
-    }
-
-    .ov-sessionProgValue {
-      margin-left: auto;
-      color: var(--dsw-alias-label-secondary);
-      font-size: 10px;
-      line-height: 1.2;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .ov-sessionProgTrack {
-      position: relative;
-      width: 100%;
-      height: 5px;
-      overflow: hidden;
-      border-radius: 2px;
-      background: color-mix(in srgb, var(--ovsync-color, #8b949e) 14%, transparent);
-    }
-
-    .ov-sessionProgFill {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 0;
-      border-radius: 2px;
-      background: color-mix(in srgb, var(--ovsync-color, #0969da) 82%, transparent);
-      /* \u6BCF\u6B21\u8F6E\u8BE2\u62FF\u5230\u65B0\u767E\u5206\u6BD4\u90FD\u6ED1\u8FC7\u53BB\uFF0C\u800C\u4E0D\u662F\u8DF3\u53D8\u2014\u2014\u8FD9\u662F\u300C\u5373\u65F6\u300D\u7684\u5173\u952E\uFFFD?*/
-      transition: width 0.28s var(--ds-ease-in-out, ease-in-out);
-    }
-
-    /* \u6CA1\u6709\u4F1A\u8BDD\uFF1A\u4E0D\u663E\u793A\u586B\u5145\uFFFD?*/
-    .ov-sessionProg[data-ov-prog='idle'] .ov-sessionProgFill {
-      display: none;
-    }
-
-    /* \u6267\u884C\u4E2D\uFF1A\u6CA1\u6709\u53EF\u4FE1\u767E\u5206\u6BD4\uFF0C\u6539\u8D70\u4E00\u6BB5\u6765\u56DE\u6ED1\u52A8\u7684\u4E0D\u786E\u5B9A\u6761\uFFFD?*/
-    .ov-sessionProg[data-ov-prog='run'] .ov-sessionProgFill {
-      width: 38%;
-      background: var(--ovsync-color, #0969da);
-      animation: ov-session-prog-slide 1.4s ease-in-out infinite;
-    }
-
-    @keyframes ov-session-prog-slide {
-      0% {
-        transform: translateX(-100%);
-      }
-      100% {
-        transform: translateX(280%);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .ov-sessionProgFill {
-        transition: none;
-      }
-
-      .ov-sessionProg[data-ov-prog='run'] .ov-sessionProgFill {
-        width: 100%;
-        animation: none;
-      }
-    }
-
-    /* \u5BF9\u8BDD\u5185\u7684\u300COpenViking\u300D\u6807\u7B7E\u9875\uFF1A\u94FA\u6EE1\u6574\u5757\u663E\u793A\u533A\u3001\u81EA\u5DF1\u6EDA\u52A8\uFFFD? * \u672C\u9875\u6FC0\u6D3B\u65F6\u5BF9\u8BDD\u6846\u4F1A\u88AB\u9690\u85CF\uFF08\u89C1\u4E0B\uFFFD?.ovview-open \u89C4\u5219\uFF09\uFF0C\u6240\u4EE5\u4E0D\u9700\u8981\u4E3A\u5B83\u7559\u9AD8\u5EA6\uFFFD?*/
-    .ovview-root {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 10px;
-      box-sizing: border-box;
-      width: 100%;
-      height: 100%;
-      padding: 16px;
-      overflow-y: auto;
-      color: var(--dsw-alias-label-primary);
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    /* \u5DE5\u4F5C\u5BA4\uFF1A\u5185\u5D4C OpenViking Studio\uFF0C\u5360\u6EE1\u5269\u4F59\u9AD8\u5EA6\u4E14\u81EA\u8EAB\u4E0D\u6EDA\u52A8\uFFFD?*/
-    .ovview-studio {
-      overflow: hidden;
-    }
-
     .ovstudio {
       position: relative;
       display: flex;
       flex: 1 1 auto;
       flex-direction: column;
-      min-height: 0;
+      /* \u5FC5\u987B\u7528\u786E\u5B9A\u9AD8\u5EA6\u800C\u4E0D\u662F min-height\uFF1AChrome \u91CC\u5217\u5411 flex \u5BB9\u5668\u53EA\u6709\u5728\u9AD8\u5EA6\u786E\u5B9A\u65F6
+         \u624D\u4F1A\u628A\u5269\u4F59\u7A7A\u95F4\u5206\u7ED9 flex \u5B50\u9879\uFF1B\u53EA\u5199 min-height \u53EA\u4F1A\u628A\u5BB9\u5668\u6491\u9AD8\uFF0Ciframe \u4ECD\u505C\u5728
+         \u9ED8\u8BA4\u7684 150px\uFF0CStudio \u9996\u9875\u88AB\u88C1\u6389\u4E00\u534A\u3002 */
+      height: 560px;
+      min-height: 560px;
       overflow: hidden;
       border: 1px solid var(--dsw-alias-border-l2);
       border-radius: 12px;
@@ -1750,521 +1622,243 @@ window.__ModuleLoader__.load({
       pointer-events: none;
     }
 
-    body:not([data-ds-dark-theme]) .ovview-root {
-      background: var(--dsw-static-neutral-bluish-75);
-    }
-
-    /* \u672C\u9875\u6FC0\u6D3B\u65F6\u9690\u85CF\u4F1A\u8BDD\u5BF9\u8BDD\u6846\uFF0C\u907F\u514D\u5B83\u538B\u5728\u5185\u5BB9\u4E0A\uFF1B\u79BB\u5F00\u672C\u9875\u81EA\u52A8\u6062\u590D\uFFFD?*/
-    body.ovview-open [data-conversation-region='composer'] {
-      display: none !important;
-    }
-
-    /* \u9876\u90E8\u540C\u6B65\u6A21\u5757\uFF1A\u6574\u5BBD\u5361\u7247\uFF0C\u5DE6\u4FA7\u72B6\u6001\u3001\u53F3\u4FA7\u64CD\u4F5C\uFF0C\u5DE6\u53F3\u7559\u767D\u5BF9\u79F0\uFFFD?*/
-    .ovsync-bar {
+    /* ---- \u8FDB\u5EA6\u539F\u8BED\uFF08Task 5\uFF09\uFF1A\u9876\u90E8\u82AF\u7247 / \u53F3\u4FA7\u4F1A\u8BDD\u9762\u677F / \u5DE6\u4FA7\u5168\u5C40\u9875\u5171\u7528 ---- */
+    /* \u53EA\u65B0\u589E\u672C\u6BB5\u9009\u62E9\u5668\uFF0C\u4E0D\u8986\u76D6\u5DF2\u6709\u7684 .ov-* \u89C4\u5219\u3002\u989C\u8272\u53EA\u7528 --dsw-alias-* \u4EE4\u724C\u3002 */
+    .ov-meter {
       display: flex;
+      flex: 1 1 auto;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px 16px;
-      flex: none;
-      box-sizing: border-box;
-      width: 100%;
-      padding: 12px 16px;
-      border: 1px solid var(--ovsync-color, #8b949e);
-      border-radius: 12px;
-      background-color: var(--dsw-alias-bg-layer-1);
-      background-image: linear-gradient(
-        100deg,
-        color-mix(in srgb, var(--ovsync-color, #8b949e) 14%, transparent),
-        transparent 55%
-      );
-    }
-
-    body:not([data-ds-dark-theme]) .ovsync-bar {
-      background-color: var(--dsw-static-neutral-bluish-00, #ffffff);
-      box-shadow: var(--dsw-shadow-lv1), var(--dsw-shadow-lv1-blur);
-    }
-
-    .ovsync-barMain {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1 1 320px;
+      gap: 6px;
       min-width: 0;
-    }
-
-    .ovsync-barText {
-      min-width: 0;
-    }
-
-    .ovsync-barTitle {
-      overflow: hidden;
-      font-size: 13px;
-      font-weight: 600;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ovsync-barMeta {
-      overflow: hidden;
-      color: var(--dsw-alias-label-tertiary);
+      max-width: 100%;
+      color: var(--dsw-alias-label-secondary);
       font-size: 11px;
-      line-height: 16px;
-      text-overflow: ellipsis;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ov-meterLabel,
+    .ov-meterText {
+      flex: none;
+      color: var(--dsw-alias-label-secondary);
+    }
+
+    .ov-meterText {
       white-space: nowrap;
     }
 
-    .ovsync-barActions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: none;
-    }
-
-    /* \u300C\u7ACB\u5373\u63D0\u4EA4\u300D\uFF1A\u4E3B\u8272\u6309\u94AE\uFF0C\u6BD4\u6B21\u8981\u64CD\u4F5C\u66F4\u9192\u76EE\uFFFD?*/
-    .ovsync-commitBtn {
-      height: 32px;
-      box-sizing: border-box;
-      padding: 0 18px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--dsw-alias-button-primary-fill);
-      color: var(--dsw-alias-label-primary-foreground);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: filter var(--ds-transition-duration, 0.2s) ease-in-out;
-    }
-
-    .ovsync-commitBtn:hover:not(:disabled) {
-      filter: brightness(1.06);
-    }
-
-    .ovsync-commitBtn:disabled {
-      cursor: default;
-      opacity: 0.55;
-    }
-
-    /* \u6B21\u8981\u6309\u94AE\uFF1A\u53EA\u63D0\u4EA4\u4E0D\u538B\u7F29\uFFFD?*/
-    .ovsync-commitBtnSecondary {
-      background: transparent;
-      border: 1px solid var(--dsw-alias-border-default, var(--ovsync-color, #8b949e));
-      color: var(--dsw-alias-label-primary);
-      font-weight: 500;
-    }
-
-    .ovsync-commitBtnSecondary:hover:not(:disabled) {
-      background: var(--dsw-alias-interactive-bg-hover);
-      filter: none;
-    }
-
-    /* \u624B\u52A8\u63D0\u4EA4\u540E\u7684\u8FDB\u5EA6\u6307\u793A\uFF1A\u4E00\u6761\u4F1A\u52A8\u7684\u8FDB\u5EA6\uFFFD?+ \u72B6\u6001\u6587\u5B57\uFFFD?*/
-    .ovsync-progress {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .ovsync-progressTrack {
+    .ov-meterTrack {
       position: relative;
-      flex: 1 1 auto;
-      height: 4px;
+      flex: 1 1 96px;
+      min-width: 48px;
+      max-width: 100%;
+      height: 5px;
       overflow: hidden;
-      border-radius: 999px;
-      background-color: color-mix(in srgb, var(--ovsync-color, #8b949e) 22%, transparent);
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--dsw-alias-border-l3) 60%, transparent);
     }
 
-    .ovsync-progressFill {
+    .ov-meterFill {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 0;
-      width: 38%;
-      border-radius: 999px;
-      background: var(--ovsync-color, #0969da);
-      animation: ovsync-progress-slide 1.4s ease-in-out infinite;
+      border-radius: 2px;
+      background: var(--dsw-alias-state-business-primary);
+      transition: width 0.28s ease-in-out;
     }
 
-    @keyframes ovsync-progress-slide {
-      0% {
-        transform: translateX(-100%);
-      }
-      100% {
-        transform: translateX(280%);
-      }
+    /* \u8272\u8C03\uFF1Aidle \u7EFF\u3001pending \u9EC4\u3001running \u84DD\u3001error \u7EA2\uFF0C\u548C\u72B6\u6001\u70B9\u4FDD\u6301\u4E00\u81F4\u3002 */
+    .ov-meter[data-tone='idle'] .ov-meterFill {
+      background: var(--dsw-alias-state-success-primary);
     }
 
-    .ovsync-progressText {
-      flex: none;
-      color: var(--dsw-alias-label-secondary);
-      font-size: 11px;
-      line-height: 16px;
-      white-space: nowrap;
+    .ov-meter[data-tone='pending'] .ov-meterFill {
+      background: var(--dsw-alias-state-warn-primary);
     }
 
-    .ovsync-progress-failed .ovsync-progressText {
-      color: #cf222e;
+    .ov-meter[data-tone='running'] .ov-meterFill {
+      background: var(--dsw-alias-state-business-primary);
     }
 
-    /* \u9876\u90E8\u6309\u94AE\uFF1A\u4EFB\u52A1\u6267\u884C\u4E2D\u7528\u65CB\u8F6C\u5706\u73AF\u4EE3\u66FF\u5B9E\u5FC3\u5706\u70B9\uFFFD?*/
-    .ovsync-dotBusy {
-      border: 1.5px solid color-mix(in srgb, var(--ovsync-color, #0969da) 30%, transparent);
-      border-top-color: var(--ovsync-color, #0969da);
-      background: transparent;
-      animation: ovsync-spin 0.9s linear infinite;
+    .ov-meter[data-tone='error'] .ov-meterFill {
+      background: var(--dsw-alias-state-error-primary);
     }
 
-    @keyframes ovsync-spin {
-      to {
-        transform: rotate(360deg);
-      }
+    /* \u9608\u503C\u672A\u77E5\uFF1A\u6CA1\u6709\u8F68\u9053\uFF0C\u6570\u5B57\u7528\u6B21\u8981\u8272\uFF0C\u4E0D\u6697\u793A\u4EFB\u4F55\u767E\u5206\u6BD4\u3002 */
+    .ov-meter[data-ov-meter='unknown'] .ov-meterText {
+      color: var(--dsw-alias-label-tertiary);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .ovsync-progressFill,
-      .ovsync-dotBusy {
-        animation: none;
-      }
+    .ov-meter[data-compact='true'] {
+      gap: 4px;
+      font-size: 10px;
     }
 
-    /* ============ \u65E7\u7684\u5DE6\u53F3\u4E24\u680F\u5E03\u5C40\uFF08\u4FDD\u7559\u6837\u5F0F\uFF0C\u5F53\u524D\u9875\u9762\u5DF2\u6539\u7528\u9876\u90E8\u540C\u6B65\u6761\uFFFD?============ */
-    .ovsync-root {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-sizing: border-box;
-      height: 100%;
-      padding: 7px;
-      overflow-y: auto;
-      color: var(--dsw-alias-label-primary);
-      font-size: 13px;
-      line-height: 1.5;
+    .ov-meter[data-compact='true'] .ov-meterTrack {
+      flex-basis: 72px;
+      height: 4px;
     }
 
-    body:not([data-ds-dark-theme]) .ovsync-root {
-      padding: 9px;
-      background: var(--dsw-static-neutral-bluish-75);
-    }
-
-    /* \u5C45\u4E2D\u7684\u5185\u5BB9\u884C\uFF1A\u72B6\u6001\u5728\u5DE6\u3001\u63D0\u4EA4\u5728\u53F3\uFF1B\u7A84\u7A97\u53E3\u81EA\u52A8\u6298\u6210\u4E0A\u4E0B\u4E24\u6BB5\uFFFD? * \u4E0D\u8BBE\u6700\u5927\u5BBD\uFFFD?\u2014\uFFFD?\u7A97\u53E3\u62C9\u5BBD\u65F6\u4E24\u5757\u4E00\u8D77\u94FA\u6EE1\uFFFD?*/
-    .ovsync-shell {
+    .ov-stageTrail {
       display: flex;
       flex-wrap: wrap;
-      align-items: stretch;
-      justify-content: center;
-      gap: 7px;
-      width: 100%;
-      max-width: none;
-      margin: 0 auto;
-      padding-bottom: 8px;
-    }
-
-    body:not([data-ds-dark-theme]) .ovsync-shell {
-      gap: 9px;
-    }
-
-    .ovsync-centered {
-      justify-content: center;
-      text-align: center;
-    }
-
-    /* \u63D0\u4EA4\u533A\uFF1A\u5355\u72EC\u6846\u8D77\u6765\uFF0C\u8BA9\u300C\u7ACB\u5373\u63D0\u4EA4\u300D\u6210\u4E3A\u6574\u9875\u6700\u663E\u773C\u7684\u5165\u53E3\uFFFD?*/
-    .ovsync-cta {
-      display: flex;
-      flex: 0 1 340px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-width: 240px;
-      max-width: 380px;
-      box-sizing: border-box;
-      padding: 18px 16px 16px;
-      border: 1px solid var(--ovsync-color, #8b949e);
-      border-radius: 12px;
-      /* \u5E95\u8272\u4E0E\u914D\u56FE\u5206\u5F00\u5199\uFF1A\u5373\u4F7F\u6E10\u53D8\u4E0D\u88AB\u652F\u6301\uFF0C\u5E95\u8272\u4ECD\u5728\uFF0C\u5757\u4E0D\u4F1A\u6D88\u5931\uFFFD?*/
-      background-color: var(--dsw-alias-bg-layer-1);
-      background-image: linear-gradient(
-        color-mix(in srgb, var(--ovsync-color, #8b949e) 18%, transparent),
-        transparent 72%
-      );
-    }
-
-    body:not([data-ds-dark-theme]) .ovsync-cta {
-      background-color: var(--dsw-static-neutral-bluish-00, #ffffff);
-      box-shadow: var(--dsw-shadow-lv1), var(--dsw-shadow-lv1-blur);
-    }
-
-    .ovsync-ctaHead {
-      display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: var(--dsw-alias-label-secondary);
-      font-size: 12px;
-    }
-
-    .ovsync-ctaState {
-      white-space: nowrap;
-    }
-
-    .ovsync-ctaButton {
-      min-width: 168px;
-      height: 38px;
-      box-sizing: border-box;
-      padding: 0 22px;
-      border: 0;
-      border-radius: 9px;
-      background: var(--dsw-alias-button-primary-fill);
-      color: var(--dsw-alias-label-primary-foreground);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: filter var(--ds-transition-duration, 0.2s) ease-in-out, transform 0.06s ease-out;
-    }
-
-    .ovsync-ctaButton:hover:not(:disabled) {
-      filter: brightness(1.06);
-    }
-
-    .ovsync-ctaButton:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .ovsync-ctaButton:disabled {
-      cursor: default;
-      opacity: 0.55;
-    }
-
-    .ovsync-ctaHint {
+      min-width: 0;
       max-width: 100%;
-      color: var(--dsw-alias-label-tertiary);
-      font-size: 11px;
-      line-height: 16px;
-      text-align: center;
-    }
-
-    .ovsync-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      color: var(--dsw-alias-label-tertiary);
-      font-size: 11px;
-    }
-
-    .ovsync-card {
-      box-sizing: border-box;
-      flex: 1 1 420px;
-      min-width: 0;
-      margin-bottom: 0;
-      padding: 7px 8px;
-      border: 1px solid var(--dsw-alias-border-l2);
-      border-radius: 10px;
-      background-color: var(--dsw-alias-bg-layer-1);
-    }
-
-    body:not([data-ds-dark-theme]) .ovsync-card {
-      padding: 8px 9px;
-      border-radius: 12px;
-      box-shadow: var(--dsw-shadow-lv1), var(--dsw-shadow-lv1-blur);
-    }
-
-    .ovsync-cardTitle {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    body:not([data-ds-dark-theme]) .ovsync-cardTitle {
-      margin-bottom: 9px;
-      padding-bottom: 7px;
-      border-bottom: 0.5px solid var(--dsw-alias-border-l4);
-    }
-
-    .ovsync-cardTitleText {
-      flex: none;
-      white-space: nowrap;
-    }
-
-    .ovsync-cardSub {
-      min-width: 0;
-      overflow: hidden;
-      color: var(--dsw-alias-label-tertiary);
-      font-weight: 400;
-      font-size: 12px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ovsync-cardCtl {
-      margin-left: auto;
-      flex: none;
-    }
-
-    /* \u4E09\u683C\u6307\u6807\uFF1A\u80CC\u666F\u7528 layer-2\uFF0C\u4E0E dsh-context \uFFFD?stat \u5757\u4E00\u81F4\uFFFD?*/
-    .ovsync-tiles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-
-    body:not([data-ds-dark-theme]) .ovsync-tiles {
-      gap: 9px;
-    }
-
-    .ovsync-tile {
-      display: flex;
-      flex: 1 1 0;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 96px;
-      box-sizing: border-box;
-      padding: 8px 10px;
-      border-radius: 8px;
-      /* \u6D45\u8272\u4E3B\u9898\uFFFD?layer-1/2 \u540C\u4E3A\u767D\u8272\uFF0C\u6307\u6807\u5757\u4F1A\u770B\u4E0D\u89C1\uFF0C\u8FD9\u91CC\u663E\u5F0F\u7528\u7070\u5E95\uFFFD?*/
-      background-color: var(--dsw-alias-bg-layer-3);
-    }
-
-    body:not([data-ds-dark-theme]) .ovsync-tile {
-      background-color: var(--dsw-static-neutral-bluish-75, #f3f4f6);
-      box-shadow: var(--dsw-shadow-lv1);
-    }
-
-    .ovsync-tileValue {
-      overflow: hidden;
-      color: var(--dsw-alias-label-primary);
-      font-size: 18px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      line-height: 24px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ovsync-tileValueClock {
-      font-size: 14px;
-      line-height: 24px;
-    }
-
-    .ovsync-tileLabel {
-      overflow: hidden;
-      color: var(--dsw-alias-label-tertiary);
-      font-size: 11px;
-      line-height: 16px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ovsync-meter {
-      height: 4px;
-      margin-bottom: 10px;
-      overflow: hidden;
-      border-radius: 2px;
-      background-color: var(--dsw-alias-bg-layer-3);
-    }
-
-    body:not([data-ds-dark-theme]) .ovsync-meter {
-      background-color: var(--dsw-static-neutral-bluish-75, #f3f4f6);
-    }
-
-    .ovsync-meterFill {
-      display: block;
-      height: 100%;
-      border-radius: 2px;
-      background: var(--ovsync-color, #8b949e);
-      transition: width 0.2s ease-in-out;
-    }
-
-    .ovsync-session {
-      margin-bottom: 8px;
-      overflow: hidden;
-      color: var(--dsw-alias-label-tertiary);
-      font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 11px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .ovsync-alert {
-      margin-bottom: 8px;
-      padding: 6px 8px;
-      border-radius: 6px;
-      background: var(--dsw-alias-bg-layer-2);
       color: var(--dsw-alias-label-secondary);
-      font-size: 12px;
-      line-height: 18px;
-      word-break: break-word;
-    }
-
-    .ovsync-alertOk {
-      color: var(--dsw-alias-state-business-primary);
-    }
-
-    .ovsync-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .ovsync-footHint {
-      min-width: 0;
-      flex: 1 1 auto;
-      color: var(--dsw-alias-label-tertiary);
       font-size: 11px;
-      line-height: 16px;
+      line-height: 1.2;
     }
 
-    .ovsync-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .ovsync-row {
-      display: flex;
+    .ov-stageTrailStep {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
       min-width: 0;
-      padding: 5px 2px;
-      font-size: 12px;
+      color: var(--dsw-alias-label-tertiary);
     }
 
-    .ovsync-rowMain {
-      display: flex;
-      min-width: 0;
-      flex: 1 1 auto;
-      align-items: baseline;
-      gap: 8px;
+    .ov-stageTrailStep[data-state='done'] {
+      color: var(--dsw-alias-label-secondary);
     }
 
-    .ovsync-rowDot {
+    .ov-stageTrailStep[data-state='active'] {
+      color: var(--dsw-alias-label-primary);
+    }
+
+    .ov-stageTrailDot {
       flex: none;
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--ovsync-color, #8b949e);
+      background: var(--dsw-alias-border-l3);
     }
 
-    .ovsync-rowType {
+    .ov-stageTrailStep[data-state='done'] .ov-stageTrailDot {
+      background: var(--dsw-alias-state-success-primary);
+    }
+
+    .ov-stageTrailStep[data-state='active'] .ov-stageTrailDot {
+      background: var(--dsw-alias-state-business-primary);
+      animation: ov-stage-trail-pulse 1.4s ease-in-out infinite;
+    }
+
+    .ov-stageTrailStep[data-state='waiting'] .ov-stageTrailDot {
+      background: var(--dsw-alias-border-l3);
+    }
+
+    /* \u6B65\u4E0E\u6B65\u4E4B\u95F4\u7684\u7BAD\u5934\u7528\u4F2A\u5143\u7D20\u753B\uFF0C\u4E0D\u989D\u5916\u5360 DOM\u3002 */
+    .ov-stageTrailStep + .ov-stageTrailStep::before {
+      content: '\u2192';
+      color: var(--dsw-alias-label-tertiary);
+    }
+
+    .ov-stageTrail[data-compact='true'] {
+      gap: 4px;
+      font-size: 10px;
+    }
+
+    @keyframes ov-stage-trail-pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    .ov-statusDot {
+      display: inline-block;
       flex: none;
-      color: var(--dsw-alias-label-primary);
-      font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 11px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dsw-alias-label-tertiary);
     }
 
-    .ovsync-rowMeta {
+    .ov-statusDot[data-ov-status-dot='idle'] {
+      background: var(--dsw-alias-state-success-primary);
+    }
+
+    .ov-statusDot[data-ov-status-dot='pending'] {
+      background: var(--dsw-alias-state-warn-primary);
+    }
+
+    .ov-statusDot[data-ov-status-dot='running'] {
+      background: var(--dsw-alias-state-business-primary);
+    }
+
+    .ov-statusDot[data-ov-status-dot='error'] {
+      background: var(--dsw-alias-state-error-primary);
+    }
+
+    .ov-statusDotPulse {
+      animation: ov-status-dot-pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes ov-status-dot-pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ov-meterFill {
+        transition: none;
+      }
+
+      .ov-stageTrailStep[data-state='active'] .ov-stageTrailDot,
+      .ov-statusDotPulse {
+        animation: none;
+      }
+    }
+
+    /* ---- \u4F1A\u8BDD\u64CD\u4F5C\u53F0\uFF08A \u65B9\u6848 \xB7 \u53F3\u4FA7\u7A84\u680F\uFF0CTask 7\uFF09 ---- */
+
+    .ov-sessionPanel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
       min-width: 0;
+      padding: 12px;
+      color: var(--dsw-alias-label-primary);
+      font-family: var(--font-sans);
+    }
+
+    .ov-sessionPanelHead {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ov-sessionPanelHeadText {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ov-sessionPanelTitle {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .ov-sessionPanelId {
+      margin: 0;
       overflow: hidden;
       color: var(--dsw-alias-label-tertiary);
       font-size: 11px;
@@ -2272,41 +1866,933 @@ window.__ModuleLoader__.load({
       white-space: nowrap;
     }
 
-    .ovsync-rowValue {
-      flex: none;
+    .ov-sessionMeta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      margin: 0;
       color: var(--dsw-alias-label-secondary);
       font-size: 11px;
     }
 
-    .ovsync-empty {
-      padding: 6px 2px;
+    .ov-sessionMetaRow {
+      display: flex;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .ov-sessionMetaRow dt,
+    .ov-sessionMetaRow dd {
+      margin: 0;
+    }
+
+    .ov-sessionMetaRow dd {
+      color: var(--dsw-alias-label-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ov-sessionError {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--dsw-radius-sm, 6px);
+      background: var(--dsw-alias-bg-layer-2);
+      color: var(--dsw-alias-state-error-primary);
+      font-size: 11px;
+    }
+
+    .ov-sessionErrorText {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ov-sessionActions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ov-sessionRecent {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--dsw-alias-border-l1);
+    }
+
+    .ov-sessionRecentTitle {
+      margin: 0;
+      color: var(--dsw-alias-label-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .ov-sessionRecentItem {
+      display: flex;
+      gap: 8px;
+      min-width: 0;
       color: var(--dsw-alias-label-tertiary);
+      font-size: 11px;
+    }
+
+    .ov-sessionRecentItem span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ov-sessionRecentItem span:first-child {
+      color: var(--dsw-alias-label-primary);
+    }
+
+    /* \u5DE6\u4FA7\u680F\u5168\u5C40\u9875\uFF1A\u9875\u5934 + KPI + \u5F53\u524D\u4F1A\u8BDD\u901F\u89C8 + \u6D41\u6C34\u7EBF + \u72B6\u6001\u5B50\u9875\u3002
+     * \u684C\u9762\u7AEF\u94FA\u6EE1 main\uFF1B\u7A84\u5C4F\uFF08\u5206\u680F\u6536\u8D77\uFF09\u65F6\u540C\u4E00\u5957 DOM \u81EA\u52A8\u6362\u884C\uFF0C\u4E0D\u505A\u7B2C\u4E8C\u5957\u5E03\u5C40\u3002 */
+    .ov-global {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      min-width: 0;
+      /* \u5141\u8BB8\u5728 .ovside-panel\uFF08height:100%\uFF09\u91CC\u6536\u7F29\uFF0C\u5E76\u5728\u5185\u5BB9\u8D85\u9AD8\u65F6\u81EA\u5DF1\u6EDA\u52A8\uFF1B
+         \u5426\u5219 Studio \u8FD9\u7C7B\u56FA\u5B9A\u9AD8\u5EA6\u7684\u5185\u5BB9\u4F1A\u88AB\u5BBF\u4E3B\u76F4\u63A5\u88C1\u6389\u4E14\u6EDA\u4E0D\u51FA\u6765\u3002 */
+      min-height: 0;
+      padding: 20px 24px 32px;
+      color: var(--dsw-alias-label-primary);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .ov-globalHeader {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ov-globalHeading {
+      min-width: 0;
+    }
+
+    .ov-globalTitleRow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .ov-globalKpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 8px;
+    }
+
+    .ov-kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--dsw-alias-border-l1);
+      border-radius: var(--dsw-radius-md, 12px);
+      background: var(--dsw-alias-bg-layer-1);
+    }
+
+    .ov-kpiValue {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--dsw-alias-label-primary);
+    }
+
+    .ov-kpiLabel {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--dsw-alias-label-tertiary);
+      font-size: 11px;
+    }
+
+    .ov-sessionMini {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid var(--dsw-alias-border-l1);
+      border-radius: var(--dsw-radius-md, 12px);
+      background: var(--dsw-alias-bg-layer-1);
+    }
+
+    .ov-sessionMiniHead {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ov-sessionMiniTitle {
+      color: var(--dsw-alias-label-primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ov-sessionMiniId {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--dsw-alias-label-tertiary);
+      font-family: var(--dsw-font-mono);
+      font-size: 11px;
+    }
+
+    .ov-sessionMiniActions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .ov-globalView {
+      min-width: 0;
+    }
+
+    @media (max-width: 720px) {
+      .ov-global {
+        padding: 16px 16px 24px;
+      }
+    }
+
+    .ov-settings {
+      gap: 14px;
+    }
+
+    .ov-settingBlock {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--dsw-alias-border-l2);
+      border-radius: var(--dsw-radius-md, 12px);
+      background: var(--dsw-alias-bg-layer-1);
+    }
+
+    .ov-settingTitle {
+      margin: 0;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dsw-alias-label-primary);
+    }
+
+    .ov-settingActions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    /* \u300C\u6D4B\u8BD5\u8FDE\u63A5\u300D\u7684\u7ED3\u679C\u884C\uFF1A\u6CA1\u6709\u5B83\uFF0C\u6309\u94AE\u70B9\u5B8C\u770B\u4E0D\u51FA\u6210\u529F\u8FD8\u662F\u5931\u8D25\u3002 */
+    .ov-testResult {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
       font-size: 12px;
+      color: var(--dsw-alias-label-secondary);
+    }
+
+    .ov-testResult[data-ov-test-result='failed'] {
+      color: var(--dsw-alias-label-danger, var(--dsw-alias-label-secondary));
+    }
+
+    .ov-settingsReadonly {
+      color: var(--dsw-alias-label-tertiary);
     }
     `;
 
-    // src/client.tsx
+    // ../src/ovFormat.ts
+    function commitPhase(status) {
+      const value = String(status ?? "").toLowerCase();
+      if (value === "completed" || value === "succeeded" || value === "success") return "done";
+      if (value === "failed" || value === "error") return "failed";
+      if (value === "cancelled" || value === "canceled") return "cancelled";
+      if (value === "running" || value === "processing") return "running";
+      return "queued";
+    }
+    function commitFinished(phase) {
+      return phase === "done" || phase === "failed" || phase === "cancelled";
+    }
+    function syncTone(state) {
+      if (state === null || state === void 0) return "idle";
+      if (state.ok === false) return "error";
+      if (state.runningTask) return "running";
+      if (state.lastTask?.status === "failed") return "error";
+      const pending = Number(state.pendingTokens ?? 0);
+      const threshold = Number(state.threshold ?? 0);
+      if (threshold > 0 && pending >= threshold) return "pending";
+      return "idle";
+    }
+    function formatTokensShort(value) {
+      if (!Number.isFinite(value) || value <= 0) return "0";
+      if (value >= 1e6) return `${(value / 1e6).toFixed(1)}M`;
+      if (value >= 1e3) return `${(value / 1e3).toFixed(1)}K`;
+      return String(Math.round(value));
+    }
+    function syncLabel(tone, state, t) {
+      if (tone === "running") return t("syncSyncing");
+      if (tone === "error") return t("syncFailed");
+      if (tone === "pending") return `${t("syncPending")} ${formatTokensShort(Number(state?.pendingTokens ?? 0))}`;
+      return t("syncIdle");
+    }
+    function pickError(input) {
+      for (const value of [input.actionError, input.pollError, input.lastTaskError, input.stateError]) {
+        const text = String(value ?? "").trim();
+        if (text !== "") return text;
+      }
+      return "";
+    }
+    function flowStepOf(stage) {
+      const key = String(stage ?? "").trim().toLowerCase();
+      if (key === "extracting" || key === "extract" || key === "llm") return "extract";
+      if (key === "embedding" || key === "embed" || key === "vector") return "embed";
+      if (key === "semantic") return "write";
+      return null;
+    }
+    var FLOW_STEP_ORDER = ["extract", "embed", "write"];
+    function stageText(stage, t) {
+      const key = String(stage ?? "").trim().toLowerCase();
+      if (key === "") return t("stageUnknown");
+      if (key === "pending" || key === "queued") return t("stagePending");
+      if (key === "extracting" || key === "extract" || key === "llm") return t("stageExtracting");
+      if (key === "embedding" || key === "embed" || key === "vector") return t("stageEmbedding");
+      if (key === "semantic") return t("stageSemantic");
+      if (key === "completed" || key === "done") return t("stageCompleted");
+      if (key === "failed") return t("stageFailed");
+      return key;
+    }
+
+    // ../src/progress.tsx
     var import_jsx_runtime = require("react/jsx-runtime");
+    var FLOW_STEP_LABELS = {
+      extract: "flowStepExtract",
+      embed: "flowStepEmbed",
+      write: "flowStepWrite"
+    };
+    function OvMeter({ pending, threshold, tone = "idle", label, compact = false }) {
+      const pendingValue = Number.isFinite(Number(pending)) ? Number(pending) : 0;
+      const thresholdValue = Number.isFinite(Number(threshold)) ? Number(threshold) : 0;
+      const hasLabel = label !== void 0 && label !== "";
+      if (!(thresholdValue > 0)) {
+        return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-meter", "data-ov-meter": "unknown", "data-tone": tone, "data-compact": compact ? "true" : void 0, children: [
+          hasLabel ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-meterLabel", children: label }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-meterText", children: formatTokensShort(pendingValue) })
+        ] });
+      }
+      const ratio = Math.max(0, Math.min(100, Math.round(pendingValue / thresholdValue * 100)));
+      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+        "span",
+        {
+          className: "ov-meter",
+          "data-ov-meter": "ratio",
+          "data-tone": tone,
+          "data-compact": compact ? "true" : void 0,
+          role: "progressbar",
+          "aria-valuemin": "0",
+          "aria-valuemax": "100",
+          "aria-valuenow": ratio,
+          "aria-label": label,
+          children: [
+            hasLabel ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-meterLabel", children: label }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-meterTrack", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-meterFill", style: { width: `${ratio}%` } }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-meterText", children: `${formatTokensShort(pendingValue)} / ${formatTokensShort(thresholdValue)}` })
+          ]
+        }
+      );
+    }
+    function OvStageTrail({ stage, running = false, t, compact = false }) {
+      const activeStep = running ? flowStepOf(stage) : null;
+      const activeIndex = activeStep === null ? -1 : FLOW_STEP_ORDER.indexOf(activeStep);
+      const unknown = running && activeStep === null;
+      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "div",
+        {
+          className: "ov-stageTrail",
+          "data-ov-stage-trail": "openviking",
+          "data-unknown": unknown ? "true" : void 0,
+          "data-compact": compact ? "true" : void 0,
+          role: "status",
+          "aria-busy": running ? "true" : "false",
+          children: FLOW_STEP_ORDER.map((step, index) => {
+            const state = activeIndex < 0 ? "waiting" : index < activeIndex ? "done" : index === activeIndex ? "active" : "waiting";
+            return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-stageTrailStep", "data-step": step, "data-state": state, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-stageTrailDot", "aria-hidden": "true" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-stageTrailLabel", children: t(FLOW_STEP_LABELS[step]) })
+            ] }, step);
+          })
+        }
+      );
+    }
+    function OvStatusDot({ tone, pulse = false }) {
+      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { "data-ov-status-dot": tone, "aria-hidden": "true", className: pulse ? "ov-statusDot ov-statusDotPulse" : "ov-statusDot" });
+    }
+
+    // ../src/ovStore.ts
+    var import_react = require("react");
+    var EMPTY = Object.freeze({ status: null, error: "", loading: false, updatedAt: 0, revision: 0 });
+    var EMPTY_SESSION = Object.freeze({
+      sessionId: "",
+      phase: "idle",
+      state: null,
+      progress: null,
+      taskId: "",
+      action: null,
+      lastAction: null,
+      busy: false,
+      compacting: false,
+      actionError: "",
+      pollError: "",
+      error: "",
+      updatedAt: 0,
+      revision: 0
+    });
+    var REAL_SCHEDULER = {
+      setInterval: (fn, ms) => globalThis.setInterval(fn, ms),
+      clearInterval: (handle) => globalThis.clearInterval(handle)
+    };
+    var REAL_VISIBILITY = typeof document !== "undefined" ? document : null;
+    function createOvStore(options = {}) {
+      const scheduler = options.scheduler ?? REAL_SCHEDULER;
+      const visibility = options.visibility ?? REAL_VISIBILITY;
+      let ctx = null;
+      let snapshot = EMPTY;
+      const listeners = /* @__PURE__ */ new Set();
+      const sessions = /* @__PURE__ */ new Map();
+      const idleSessionSnapshots = /* @__PURE__ */ new Map();
+      let refs = 0;
+      let timer = null;
+      let inFlight = null;
+      let trailing = false;
+      let disposed = false;
+      let seq = 0;
+      let visibilityBound = false;
+      const emit = (next) => {
+        snapshot = Object.freeze({ ...next, revision: next.revision + 1 });
+        for (const listener of [...listeners]) listener();
+      };
+      const clearTimer = () => {
+        if (timer !== null) {
+          scheduler.clearInterval(timer);
+          timer = null;
+        }
+      };
+      const retime = () => {
+        clearTimer();
+        if (disposed || refs === 0 || visibility?.hidden === true) return;
+        timer = scheduler.setInterval(() => void refreshStatus(), 15e3);
+      };
+      const refreshStatus = (opts = {}) => {
+        if (!ctx || disposed) return Promise.resolve();
+        if (inFlight) {
+          if (opts.force) trailing = true;
+          return inFlight;
+        }
+        const current = ++seq;
+        emit({ ...snapshot, loading: true });
+        const request = (async () => {
+          try {
+            const result = await ctx.connection.rpc.call("/api", "openviking/status", {});
+            if (current !== seq || disposed) return;
+            if (result?.ok === false) {
+              emit({ ...snapshot, loading: false, error: String(result?.error?.message ?? "error"), updatedAt: Date.now() });
+            } else {
+              emit({
+                ...snapshot,
+                status: result?.value ?? result,
+                loading: false,
+                error: "",
+                updatedAt: Date.now()
+              });
+            }
+          } catch (cause) {
+            if (current === seq && !disposed) {
+              emit({ ...snapshot, loading: false, error: String(cause?.message ?? cause), updatedAt: Date.now() });
+            }
+          }
+        })();
+        inFlight = request;
+        void request.finally(() => {
+          if (current !== seq) return;
+          inFlight = null;
+          retime();
+          if (trailing) {
+            trailing = false;
+            void refreshStatus();
+          }
+        });
+        return request;
+      };
+      const idleSession = (id) => {
+        const cached = idleSessionSnapshots.get(id);
+        if (cached) return cached;
+        const frozen = Object.freeze({ ...EMPTY_SESSION, sessionId: id });
+        idleSessionSnapshots.set(id, frozen);
+        return frozen;
+      };
+      const deriveSessionError = (state) => {
+        if (state.actionError !== "") return state.actionError;
+        if (state.pollError !== "") return state.pollError;
+        const lastTask = state.state?.lastTask;
+        const lastError = String(lastTask?.error ?? lastTask?.cause ?? "").replace(/^Error:\s*/, "").trim();
+        if (lastError !== "") return lastError;
+        return String(state.state?.error ?? "").trim();
+      };
+      const ensureSession = (id) => {
+        const existing = sessions.get(id);
+        if (existing) return existing;
+        const entry = {
+          id,
+          snapshot: idleSession(id),
+          listeners: /* @__PURE__ */ new Set(),
+          refs: 0,
+          timer: null,
+          inFlight: null,
+          epoch: 0,
+          seq: 0,
+          taskTimer: null,
+          taskInFlight: null,
+          taskSeq: 0,
+          trailing: false
+        };
+        sessions.set(id, entry);
+        return entry;
+      };
+      const patchSession = (entry, patch) => {
+        if (sessions.get(entry.id) !== entry) return;
+        const merged = { ...entry.snapshot, ...patch };
+        const next = Object.freeze({
+          ...merged,
+          error: deriveSessionError(merged),
+          revision: entry.snapshot.revision + 1
+        });
+        entry.snapshot = next;
+        for (const listener of [...entry.listeners]) listener();
+      };
+      const clearSessionTimer = (entry) => {
+        if (entry.timer !== null) {
+          scheduler.clearInterval(entry.timer);
+          entry.timer = null;
+        }
+      };
+      const isTerminalPhase = (progress) => progress !== null && commitFinished(progress.phase);
+      const clearTaskTimer = (entry) => {
+        if (entry.taskTimer !== null) {
+          scheduler.clearInterval(entry.taskTimer);
+          entry.taskTimer = null;
+        }
+      };
+      const stopTaskPoll = (entry) => {
+        clearTaskTimer(entry);
+        entry.taskSeq += 1;
+        entry.taskInFlight = null;
+      };
+      const desiredSessionDelay = (entry) => {
+        const { busy, state } = entry.snapshot;
+        const phase = state?.sync?.phase;
+        return busy || state?.runningTask != null || phase === "compacting" || phase === "committing" ? 1500 : 1e4;
+      };
+      const retimeSession = (entry) => {
+        clearSessionTimer(entry);
+        if (disposed || entry.refs === 0 || visibility?.hidden === true) return;
+        entry.timer = scheduler.setInterval(() => void refreshSession(entry.id), desiredSessionDelay(entry));
+      };
+      const progressFrom = (taskId) => ({
+        taskId,
+        phase: "queued",
+        status: "queued",
+        stage: "",
+        error: "",
+        cause: "",
+        durationSeconds: null,
+        totalTokens: 0,
+        memoriesWritten: 0,
+        memoriesEdited: 0,
+        memoriesDeleted: 0
+      });
+      const startTaskPoll = (entry) => {
+        stopTaskPoll(entry);
+        if (disposed || entry.refs === 0 || visibility?.hidden === true) return;
+        if (!entry.snapshot.progress || isTerminalPhase(entry.snapshot.progress)) return;
+        const tick = () => void tickTask(entry);
+        tick();
+        entry.taskTimer = scheduler.setInterval(tick, 1500);
+      };
+      const tickTask = (entry) => {
+        if (entry.taskInFlight) return;
+        const taskId = entry.snapshot.taskId;
+        if (taskId === "" || disposed || entry.refs === 0 || visibility?.hidden === true) {
+          clearTaskTimer(entry);
+          return;
+        }
+        const epoch = entry.epoch;
+        const series = entry.taskSeq;
+        const stillCurrent = () => epoch === entry.epoch && series === entry.taskSeq && entry.refs > 0 && !disposed && sessions.get(entry.id) === entry;
+        const request = (async () => {
+          try {
+            const result = await ctx.connection.rpc.call("/api", "openviking/session", { action: "task", taskId });
+            if (!stillCurrent()) return;
+            if (result?.ok === false || result?.value?.ok === false) {
+              const message = result?.ok === false ? String(result?.error?.message ?? "error") : String(result?.value?.error ?? "error");
+              const prev2 = entry.snapshot.progress ?? progressFrom(taskId);
+              patchSession(entry, { progress: { ...prev2, phase: "failed", error: message } });
+              stopTaskPoll(entry);
+              return;
+            }
+            const value = result?.value ?? result;
+            const phase = commitPhase(String(value?.status ?? ""));
+            const seconds = Number(value?.durationSeconds ?? 0);
+            const prev = entry.snapshot.progress ?? progressFrom(taskId);
+            patchSession(entry, {
+              progress: {
+                ...prev,
+                phase,
+                status: String(value?.status ?? ""),
+                stage: String(value?.stage ?? ""),
+                error: String(value?.error ?? ""),
+                cause: String(value?.cause ?? ""),
+                durationSeconds: Number.isFinite(seconds) && seconds > 0 ? seconds : prev.durationSeconds,
+                totalTokens: Number(value?.totalTokens ?? 0),
+                memoriesWritten: Number(value?.memoriesWritten ?? 0),
+                memoriesEdited: Number(value?.memoriesEdited ?? 0),
+                memoriesDeleted: Number(value?.memoriesDeleted ?? 0)
+              }
+            });
+            if (commitFinished(phase)) {
+              stopTaskPoll(entry);
+              await refreshSession(entry.id, { force: true });
+            }
+          } catch (cause) {
+            if (!stillCurrent()) return;
+            const prev = entry.snapshot.progress ?? progressFrom(taskId);
+            patchSession(entry, { progress: { ...prev, phase: "failed", error: String(cause?.message ?? cause) } });
+            stopTaskPoll(entry);
+          }
+        })();
+        entry.taskInFlight = request;
+        void request.finally(() => {
+          if (entry.taskInFlight === request) entry.taskInFlight = null;
+        });
+      };
+      const refreshSession = (id, opts = {}) => {
+        if (!ctx || disposed || typeof id !== "string" || id === "") return Promise.resolve();
+        const entry = ensureSession(id);
+        if (entry.inFlight) {
+          if (opts.force === true) entry.trailing = true;
+          return entry.inFlight;
+        }
+        const epoch = entry.epoch;
+        const current = ++entry.seq;
+        const stillCurrent = () => entry.epoch === epoch && entry.seq === current && entry.refs > 0 && !disposed && sessions.get(id) === entry;
+        if (entry.snapshot.state === null) patchSession(entry, { phase: "loading" });
+        const request = (async () => {
+          try {
+            const result = await ctx.connection.rpc.call("/api", "openviking/session", { action: "status", sessionId: id });
+            if (!stillCurrent()) return;
+            if (result?.ok === false) {
+              patchSession(entry, {
+                phase: entry.snapshot.state === null ? "error" : "ready",
+                pollError: String(result?.error?.message ?? "error"),
+                updatedAt: Date.now()
+              });
+              return;
+            }
+            patchSession(entry, {
+              phase: "ready",
+              state: result?.value ?? result,
+              pollError: "",
+              updatedAt: Date.now()
+            });
+          } catch (cause) {
+            if (!stillCurrent()) return;
+            patchSession(entry, {
+              phase: entry.snapshot.state === null ? "error" : "ready",
+              pollError: String(cause?.message ?? cause),
+              updatedAt: Date.now()
+            });
+          }
+        })();
+        entry.inFlight = request;
+        void request.finally(() => {
+          if (entry.epoch !== epoch || entry.seq !== current) return;
+          entry.inFlight = null;
+          retimeSession(entry);
+          if (entry.trailing) {
+            entry.trailing = false;
+            void refreshSession(id);
+          }
+        });
+        return request;
+      };
+      const gateAction = (id) => {
+        if (typeof id !== "string" || id === "") return { entry: null, blocked: { ok: false, reason: "no-session" } };
+        if (disposed || !ctx) return { entry: null, blocked: { ok: false, reason: "disposed" } };
+        const entry = ensureSession(id);
+        if (entry.snapshot.action !== null) return { entry: null, blocked: { ok: false, reason: "busy", ignored: true } };
+        if (entry.snapshot.progress !== null && !isTerminalPhase(entry.snapshot.progress)) {
+          return { entry: null, blocked: { ok: false, reason: "busy", ignored: true } };
+        }
+        return { entry, blocked: null };
+      };
+      const actionErrorMessage = (result) => {
+        if (result?.ok === false) return String(result?.error?.message ?? "error");
+        return String((result?.value ?? result)?.error ?? "error");
+      };
+      const commit = async (id) => {
+        const gate = gateAction(id);
+        if (gate.blocked) return gate.blocked;
+        const entry = gate.entry;
+        patchSession(entry, {
+          action: "commit",
+          busy: true,
+          compacting: false,
+          lastAction: "commit",
+          actionError: "",
+          progress: null,
+          taskId: ""
+        });
+        retimeSession(entry);
+        try {
+          const result = await ctx.connection.rpc.call("/api", "openviking/session", { action: "commit", sessionId: id });
+          const value = result?.value ?? result;
+          if (result?.ok === false || value?.ok === false) {
+            const message = actionErrorMessage(result);
+            patchSession(entry, { actionError: message, action: null, busy: false });
+            retimeSession(entry);
+            return { ok: false, reason: "error", error: message };
+          }
+          const taskId = String(value?.taskId ?? "");
+          patchSession(entry, { taskId, action: null, busy: false, actionError: "" });
+          if (taskId !== "") patchSession(entry, { progress: progressFrom(taskId) });
+          retimeSession(entry);
+          await refreshSession(id, { force: true });
+          if (taskId !== "") startTaskPoll(entry);
+          return { ok: true, taskId };
+        } catch (cause) {
+          const message = String(cause?.message ?? cause);
+          patchSession(entry, { actionError: message, action: null, busy: false });
+          retimeSession(entry);
+          return { ok: false, reason: "error", error: message };
+        }
+      };
+      const sync = async (id) => {
+        const gate = gateAction(id);
+        if (gate.blocked) return gate.blocked;
+        const entry = gate.entry;
+        patchSession(entry, { action: "sync", busy: true, compacting: true, lastAction: "sync", actionError: "" });
+        retimeSession(entry);
+        try {
+          const result = await ctx.connection.rpc.call("/api", "openviking/session", { action: "sync", sessionId: id });
+          const value = result?.value ?? result;
+          if (result?.ok === false || value?.ok === false) {
+            const message = actionErrorMessage(result);
+            patchSession(entry, { actionError: message });
+            return { ok: false, reason: "error", error: message };
+          }
+          await refreshSession(id, { force: true });
+          return { ok: true };
+        } catch (cause) {
+          const message = String(cause?.message ?? cause);
+          patchSession(entry, { actionError: message });
+          return { ok: false, reason: "error", error: message };
+        } finally {
+          patchSession(entry, { action: null, busy: false, compacting: false });
+          retimeSession(entry);
+        }
+      };
+      const retry = async (id) => {
+        if (typeof id !== "string" || id === "") return { ok: false, reason: "no-session" };
+        if (disposed || !ctx) return { ok: false, reason: "disposed" };
+        const entry = ensureSession(id);
+        const progress = entry.snapshot.progress;
+        if (entry.snapshot.lastAction === "commit" || entry.snapshot.actionError === "" && progress !== null && progress.phase === "failed") {
+          return commit(id);
+        }
+        return sync(id);
+      };
+      const clearActionError = (id) => {
+        if (typeof id !== "string" || id === "") return;
+        const entry = sessions.get(id);
+        if (!entry || entry.snapshot.actionError === "") return;
+        patchSession(entry, { actionError: "" });
+      };
+      const subscribeSession = (id, listener) => {
+        if (typeof id !== "string" || id === "") return () => {
+        };
+        const entry = ensureSession(id);
+        entry.listeners.add(listener);
+        const first = entry.refs === 0;
+        entry.refs += 1;
+        if (first) {
+          void refreshSession(id);
+          retimeSession(entry);
+          if (entry.snapshot.progress !== null && !isTerminalPhase(entry.snapshot.progress)) startTaskPoll(entry);
+        }
+        return () => {
+          if (!entry.listeners.delete(listener)) return;
+          entry.refs = Math.max(0, entry.refs - 1);
+          if (entry.refs > 0) return;
+          entry.epoch += 1;
+          entry.inFlight = null;
+          entry.trailing = false;
+          clearSessionTimer(entry);
+          stopTaskPoll(entry);
+        };
+      };
+      const getSessionSnapshot = (id) => {
+        if (typeof id !== "string" || id === "") return EMPTY_SESSION;
+        return sessions.get(id)?.snapshot ?? idleSession(id);
+      };
+      const subscribe = (listener) => {
+        listeners.add(listener);
+        if (refs === 0) {
+          refs = 1;
+          void refreshStatus();
+          retime();
+        } else refs += 1;
+        return () => {
+          listeners.delete(listener);
+          refs = Math.max(0, refs - 1);
+          if (refs === 0) clearTimer();
+        };
+      };
+      const onVisibility = () => {
+        if (disposed) return;
+        if (visibility?.hidden === true) {
+          clearTimer();
+          for (const entry of sessions.values()) {
+            clearSessionTimer(entry);
+            stopTaskPoll(entry);
+          }
+          return;
+        }
+        if (refs > 0) {
+          void refreshStatus();
+          retime();
+        }
+        for (const entry of sessions.values()) {
+          if (entry.refs === 0) continue;
+          void refreshSession(entry.id);
+          retimeSession(entry);
+          if (entry.snapshot.progress !== null && !isTerminalPhase(entry.snapshot.progress)) startTaskPoll(entry);
+        }
+      };
+      const store = {
+        attach(next) {
+          ctx = next;
+          disposed = false;
+          seq += 1;
+          clearTimer();
+          inFlight = null;
+          trailing = false;
+          for (const entry of sessions.values()) {
+            clearSessionTimer(entry);
+            stopTaskPoll(entry);
+            entry.epoch += 1;
+            entry.inFlight = null;
+            entry.trailing = false;
+            entry.listeners.clear();
+            entry.refs = 0;
+          }
+          sessions.clear();
+          idleSessionSnapshots.clear();
+          snapshot = EMPTY;
+          if (!visibilityBound && visibility) {
+            visibility.addEventListener("visibilitychange", onVisibility);
+            visibilityBound = true;
+          }
+          emit(snapshot);
+          if (refs > 0) {
+            void refreshStatus();
+            retime();
+          }
+        },
+        dispose() {
+          disposed = true;
+          seq += 1;
+          clearTimer();
+          inFlight = null;
+          trailing = false;
+          for (const entry of sessions.values()) {
+            clearSessionTimer(entry);
+            stopTaskPoll(entry);
+            entry.epoch += 1;
+            entry.inFlight = null;
+            entry.trailing = false;
+            entry.listeners.clear();
+            entry.refs = 0;
+          }
+          sessions.clear();
+          idleSessionSnapshots.clear();
+          snapshot = EMPTY;
+          if (visibilityBound && visibility) {
+            visibility.removeEventListener("visibilitychange", onVisibility);
+            visibilityBound = false;
+          }
+          listeners.clear();
+          refs = 0;
+          ctx = null;
+        },
+        getSnapshot: () => snapshot,
+        subscribe,
+        refreshStatus,
+        subscribeSession,
+        getSessionSnapshot,
+        refreshSession,
+        commit,
+        sync,
+        retry,
+        clearActionError
+      };
+      return store;
+    }
+    var ovStore = createOvStore();
+    function useOvStore(enabled = true) {
+      const subscribeToStore = enabled ? ovStore.subscribe : () => () => {
+      };
+      const getSnapshot = enabled ? ovStore.getSnapshot : () => EMPTY;
+      return (0, import_react.useSyncExternalStore)(subscribeToStore, getSnapshot, getSnapshot);
+    }
+    function useSessionSync(sessionId) {
+      const hasSession = typeof sessionId === "string" && sessionId !== "";
+      const subscribeToSession = (0, import_react.useCallback)(
+        (listener) => hasSession ? ovStore.subscribeSession(sessionId, listener) : () => {
+        },
+        [hasSession, sessionId]
+      );
+      const getSnapshot = (0, import_react.useCallback)(
+        () => hasSession ? ovStore.getSessionSnapshot(sessionId) : EMPTY_SESSION,
+        [hasSession, sessionId]
+      );
+      return (0, import_react.useSyncExternalStore)(subscribeToSession, getSnapshot, getSnapshot);
+    }
+
+    // ../src/client.tsx
+    var import_jsx_runtime2 = require("react/jsx-runtime");
     var NS = "settings.openviking";
-    var inject = ["slots", "locale", "connection", "uiSession", "sidebarRightTabs"];
-    var STATUS_ENDPOINT = "openviking/status";
+    var inject = ["slots", "locale", "connection", "uiSession", "sidebarRightTabs", "sidebarRight", "layout"];
     var REPAIR_ENDPOINT = "openviking/tasks/repair";
     var SYNC_ENDPOINT = "openviking/session";
-    function reportBinding(ctx, sessionId, where) {
-      try {
-        void Promise.resolve(
-          ctx.connection.rpc.call("/api", SYNC_ENDPOINT, {
-            action: "diag",
-            module: "session-binding",
-            where,
-            sessionId: String(sessionId ?? "")
-          })
-        ).catch(() => {
-        });
-      } catch {
-      }
-    }
     function apply(ctx) {
+      ovStore.attach(ctx);
+      ctx.effect(() => () => ovStore.dispose(), "openviking-settings: store");
       const t = ctx.locale.bind(NS);
       const report = {
         module: "loaded",
@@ -2326,30 +2812,6 @@ window.__ModuleLoader__.load({
       );
       ctx.effect(
         () => {
-          const disposer = ctx.slots.inject("conversation.view", () => {
-            report.viewInjected = true;
-            const dispose = ctx.slots.register(
-              {
-                name: "conversation.view",
-                id: "ovsync",
-                order: 15,
-                locale: NS,
-                label: () => t("viewOvsync")
-              },
-              (props) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpenVikingView, { ctx, t, sessionId: props?.sessionId })
-            );
-            report.viewRegistered = true;
-            diag();
-            return dispose;
-          });
-          report.viewInjectCalled = true;
-          diag();
-          return disposer;
-        },
-        "openviking-settings: sync view"
-      );
-      ctx.effect(
-        () => {
           const disposer = ctx.slots.inject("conversation.session.header.utilities", () => {
             report.chipInjected = true;
             const dispose = ctx.slots.register(
@@ -2358,7 +2820,7 @@ window.__ModuleLoader__.load({
                 id: "ovsync",
                 order: 10
               },
-              (props) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SyncButton, { ctx, t, sessionId: props?.sessionId })
+              (props) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(TopStatusChip, { ctx, t, sessionId: props?.sessionId })
             );
             report.chipRegistered = true;
             diag();
@@ -2378,7 +2840,6 @@ window.__ModuleLoader__.load({
           return ctx.sidebarRightTabs.register({
             id: RIGHT_TAB_ID,
             kind: "openviking",
-            multiple: true,
             priority: "builtin",
             title: () => t("sidePanel"),
             guide: [
@@ -2400,7 +2861,7 @@ window.__ModuleLoader__.load({
           diag();
           return ctx.slots.register(
             { name: "sidebar.right.pane.tab", key: RIGHT_TAB_ID, locale: NS },
-            (props) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpenVikingPanel, { ctx, t, sessionId: props?.sessionId })
+            (props) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SessionPanel, { ctx, t, sessionId: props?.sessionId })
           );
         }),
         "openviking-settings: right tab body"
@@ -2410,7 +2871,7 @@ window.__ModuleLoader__.load({
           "sidebar.right.pane.tab.title",
           () => ctx.slots.register(
             { name: "sidebar.right.pane.tab.title", key: RIGHT_TAB_ID, locale: NS },
-            () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovside-tabTitle", children: t("sidePanel") })
+            () => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ovside-tabTitle", children: t("sidePanel") })
           )
         ),
         "openviking-settings: right tab title"
@@ -2422,7 +2883,7 @@ window.__ModuleLoader__.load({
           diag();
           return ctx.slots.register(
             { name: "main", key: LEFT_PANEL_ID, locale: NS },
-            (props) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpenVikingOverview, { ctx, t, sessionId: props?.sessionId })
+            (props) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(GlobalPage, { ctx, t, sessionId: props?.sessionId })
           );
         }),
         "openviking-settings: main panel"
@@ -2432,7 +2893,7 @@ window.__ModuleLoader__.load({
           "sidebar.panellist",
           () => ctx.slots.register(
             { name: "sidebar.panellist", id: LEFT_PANEL_ID, order: 30, locale: NS, label: () => t("navOverview") },
-            (props) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpenVikingNavIcon, { size: props?.size, active: props?.active })
+            (props) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(OpenVikingNavIcon, { size: props?.size, active: props?.active })
           )
         ),
         "openviking-settings: sidebar entry"
@@ -2442,7 +2903,7 @@ window.__ModuleLoader__.load({
           "sidebar.panellist.trailing",
           () => ctx.slots.register(
             { name: "sidebar.panellist.trailing", id: LEFT_PANEL_ID, locale: NS },
-            (props) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpenVikingNavCount, { ctx, t, wide: props?.wide })
+            (props) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(OpenVikingNavCount, { t, wide: props?.wide })
           )
         ),
         "openviking-settings: sidebar entry trailing"
@@ -2479,8 +2940,8 @@ window.__ModuleLoader__.load({
       );
     }
     function OpenVikingIcon({ size = 16, active = false, className }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { className, width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("svg", { className, width: size, height: size, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "path",
           {
             d: "M12 3c3.6 0 6.5 2.5 6.5 5.6 0 1.7-.8 3.2-2 4.3v4.3a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-4.3a5.4 5.4 0 0 1-2-4.3C5.5 5.5 8.4 3 12 3Z",
@@ -2490,13 +2951,13 @@ window.__ModuleLoader__.load({
             strokeLinejoin: "round"
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 8.2v6.4M9.6 10.4h4.8M9.6 13.2h4.8", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: "M12 8.2v6.4M9.6 10.4h4.8M9.6 13.2h4.8", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" })
       ] });
     }
     function OpenVikingLogo({ size = 18, className }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { className, width: size, height: size, viewBox: "0 0 64 64", fill: "none", "aria-hidden": "true", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "2", y: "2", width: "60", height: "60", rx: "14", fill: "#2f6f4f" }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("svg", { className, width: size, height: size, viewBox: "0 0 64 64", fill: "none", "aria-hidden": "true", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "2", y: "2", width: "60", height: "60", rx: "14", fill: "#2f6f4f" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "path",
           {
             d: "M32 13c7.2 0 13 4.6 13 10.3 0 3.1-1.4 5.9-3.7 7.8v8.1a4 4 0 0 1-4 4H26.7a4 4 0 0 1-4-4v-8.1a10 10 0 0 1-3.7-7.8C19 17.6 24.8 13 32 13Z",
@@ -2505,251 +2966,73 @@ window.__ModuleLoader__.load({
             strokeLinejoin: "round"
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M26.5 22.5h11M26.5 27.5h11M26.5 32.5h7", stroke: "#e8f5ee", strokeWidth: "3", strokeLinecap: "round" })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: "M26.5 22.5h11M26.5 27.5h11M26.5 32.5h7", stroke: "#e8f5ee", strokeWidth: "3", strokeLinecap: "round" })
       ] });
     }
-    function commitPhase(status) {
-      const value = String(status ?? "").toLowerCase();
-      if (value === "completed" || value === "succeeded" || value === "success") return "done";
-      if (value === "failed" || value === "error") return "failed";
-      if (value === "cancelled" || value === "canceled") return "cancelled";
-      if (value === "running" || value === "processing") return "running";
-      return "queued";
-    }
-    function commitFinished(phase) {
-      return phase === "done" || phase === "failed" || phase === "cancelled";
-    }
-    function causeLabel(cause, t) {
-      switch (cause) {
-        case "auth":
-          return t("taskCauseAuth");
-        case "budget":
-          return t("taskCauseBudget");
-        case "timeout":
-          return t("taskCauseTimeout");
-        case "cancelled":
-          return t("taskCauseCancelled");
-        case "unknown":
-          return t("taskCauseUnknown");
-        default:
-          return t("taskCauseNone");
+    function openOvPanel(ctx) {
+      const right = ctx?.sidebarRight;
+      if (!right || typeof right.openTab !== "function") return false;
+      const attempt = () => {
+        try {
+          right.openTab("openviking");
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      if (attempt()) return true;
+      const layout = ctx?.layout;
+      if (!layout || typeof layout.selectPanel !== "function") return false;
+      try {
+        layout.selectPanel(null);
+      } catch {
+        return false;
       }
+      let tries = 0;
+      const timer = globalThis.setInterval(() => {
+        tries += 1;
+        if (attempt() || tries >= 20) globalThis.clearInterval(timer);
+      }, 100);
+      return true;
     }
-    function syncTone(state) {
-      if (state === null || state === void 0) return "idle";
-      if (state.ok === false) return "error";
-      if (state.runningTask) return "running";
-      if (state.lastTask?.status === "failed") return "error";
-      const pending = Number(state.pendingTokens ?? 0);
-      const threshold = Number(state.threshold ?? 0);
-      if (threshold > 0 && pending >= threshold) return "pending";
-      return "idle";
-    }
-    function formatTokensShort(value) {
-      if (!Number.isFinite(value) || value <= 0) return "0";
-      if (value >= 1e6) return `${(value / 1e6).toFixed(1)}M`;
-      if (value >= 1e3) return `${(value / 1e3).toFixed(1)}K`;
-      return String(Math.round(value));
-    }
-    function syncLabel(tone, state, t) {
-      if (tone === "running") return t("syncSyncing");
-      if (tone === "error") return t("syncFailed");
-      if (tone === "pending") return `${t("syncPending")} ${formatTokensShort(Number(state?.pendingTokens ?? 0))}`;
-      return t("syncIdle");
-    }
-    function useOvSync(ctx, sessionId) {
-      const [state, setState] = (0, import_react.useState)(null);
-      const [busy, setBusy] = (0, import_react.useState)(false);
-      const [taskId, setTaskId] = (0, import_react.useState)("");
-      const [progress, setProgress] = (0, import_react.useState)(null);
-      const [compacting, setCompacting] = (0, import_react.useState)(false);
-      const [pollError, setPollError] = (0, import_react.useState)("");
-      const [actionError, setActionError] = (0, import_react.useState)("");
+    function TopStatusChip({ ctx, t, sessionId: sessionIdProp }) {
+      useStyle();
+      const current = useCurrentSessionId(ctx);
+      const sessionId = sessionIdProp ?? current;
       const hasSession = typeof sessionId === "string" && sessionId !== "";
-      const load = (0, import_react.useCallback)(async () => {
-        if (!hasSession) return;
-        try {
-          const result = await ctx.connection.rpc.call("/api", SYNC_ENDPOINT, { action: "status", sessionId });
-          if (result?.ok === false) {
-            setPollError(String(result?.error?.message ?? "error"));
-            return;
-          }
-          setPollError("");
-          setState(result?.value ?? result);
-        } catch (cause) {
-          setPollError(String(cause?.message ?? cause));
-        }
-      }, [ctx.connection, sessionId, hasSession]);
-      const phase = String(state?.sync?.phase ?? "idle");
-      const live = busy || state?.runningTask != null || phase === "compacting" || phase === "committing";
-      (0, import_react.useEffect)(() => {
-        if (!hasSession) {
-          setState(null);
-          setPollError("");
-          setActionError("");
-          return;
-        }
-        void load();
-        const timer = setInterval(() => {
-          void load();
-        }, live ? 1500 : 1e4);
-        return () => clearInterval(timer);
-      }, [load, hasSession, live]);
-      const commit = (0, import_react.useCallback)(async () => {
-        setBusy(true);
-        setTaskId("");
-        setProgress(null);
-        setActionError("");
-        try {
-          const result = await ctx.connection.rpc.call("/api", SYNC_ENDPOINT, { action: "commit", sessionId });
-          if (result?.ok === false) {
-            setActionError(String(result?.error?.message ?? "error"));
-            return;
-          }
-          const value = result?.value ?? result;
-          if (value?.ok === false) {
-            setActionError(String(value?.error ?? "error"));
-            return;
-          }
-          const id = String(value?.taskId ?? "");
-          setTaskId(id);
-          if (id !== "") {
-            setProgress({
-              taskId: id,
-              phase: "queued",
-              status: "queued",
-              stage: "",
-              error: "",
-              cause: "",
-              durationSeconds: null,
-              totalTokens: 0,
-              memoriesWritten: 0,
-              memoriesEdited: 0,
-              memoriesDeleted: 0
-            });
-          }
-          await load();
-        } catch (cause) {
-          setActionError(String(cause?.message ?? cause));
-        } finally {
-          setBusy(false);
-        }
-      }, [ctx.connection, sessionId, load]);
-      const sync = (0, import_react.useCallback)(async () => {
-        setCompacting(true);
-        setActionError("");
-        try {
-          const result = await ctx.connection.rpc.call("/api", SYNC_ENDPOINT, { action: "sync", sessionId });
-          if (result?.ok === false) {
-            setActionError(String(result?.error?.message ?? "error"));
-            return;
-          }
-          const value = result?.value ?? result;
-          if (value?.ok === false) {
-            setActionError(String(value?.error ?? "error"));
-            return;
-          }
-          await load();
-        } catch (cause) {
-          setActionError(String(cause?.message ?? cause));
-        } finally {
-          setCompacting(false);
-        }
-      }, [ctx.connection, sessionId, load]);
-      const syncPhase = String(state?.sync?.phase ?? "idle");
-      const syncRunning = syncPhase === "compacting" || syncPhase === "committing";
-      (0, import_react.useEffect)(() => {
-        if (!syncRunning) return;
-        const timer = setInterval(() => {
-          void load();
-        }, 1500);
-        return () => clearInterval(timer);
-      }, [syncRunning, load]);
-      const activeTaskId = progress !== null && !commitFinished(progress.phase) ? progress.taskId : "";
-      (0, import_react.useEffect)(() => {
-        if (activeTaskId === "") return;
-        let stopped = false;
-        const tick = async () => {
-          try {
-            const result = await ctx.connection.rpc.call("/api", SYNC_ENDPOINT, { action: "task", taskId: activeTaskId });
-            if (stopped) return;
-            if (result?.ok === false) {
-              setProgress((prev) => prev === null ? prev : { ...prev, phase: "failed", error: String(result?.error?.message ?? "error") });
-              return;
-            }
-            const value = result?.value ?? result;
-            if (value?.ok === false) {
-              setProgress((prev) => prev === null ? prev : { ...prev, phase: "failed", error: String(value?.error ?? "error") });
-              return;
-            }
-            const phase2 = commitPhase(String(value?.status ?? ""));
-            const seconds = Number(value?.durationSeconds ?? 0);
-            setProgress(
-              (prev) => prev === null ? prev : {
-                ...prev,
-                phase: phase2,
-                status: String(value?.status ?? ""),
-                stage: String(value?.stage ?? ""),
-                error: String(value?.error ?? ""),
-                cause: String(value?.cause ?? ""),
-                durationSeconds: Number.isFinite(seconds) && seconds > 0 ? seconds : prev.durationSeconds,
-                totalTokens: Number(value?.totalTokens ?? 0),
-                memoriesWritten: Number(value?.memoriesWritten ?? 0),
-                memoriesEdited: Number(value?.memoriesEdited ?? 0),
-                memoriesDeleted: Number(value?.memoriesDeleted ?? 0)
-              }
-            );
-            if (commitFinished(phase2)) await load();
-          } catch (cause) {
-            if (stopped) return;
-            setProgress((prev) => prev === null ? prev : { ...prev, phase: "failed", error: String(cause?.message ?? cause) });
-          }
-        };
-        const timer = setInterval(() => {
-          void tick();
-        }, 1500);
-        void tick();
-        return () => {
-          stopped = true;
-          clearInterval(timer);
-        };
-      }, [activeTaskId, ctx.connection, load]);
-      return { state, busy, taskId, progress, compacting, reload: load, commit, sync, pollError, actionError };
-    }
-    function SyncButton({ ctx, t, sessionId: sessionIdProp, nav = false }) {
-      const navSessionId = useCurrentSessionId(nav ? ctx : null);
-      const sessionId = nav ? navSessionId : sessionIdProp;
-      const { state, busy, compacting, sync, progress, actionError, pollError } = useOvSync(ctx, sessionId);
-      const ovStatus = useOvStatus(nav && !sessionId ? ctx : null);
-      (0, import_react.useEffect)(() => {
-        reportBinding(ctx, sessionId, nav ? "nav" : "chip");
-      }, [ctx, sessionId, nav]);
-      const phase = String(state?.sync?.phase ?? "idle");
-      const waiting = phase === "compacting" && state?.sync?.waiting === true;
-      const syncing = compacting || phase === "compacting" || phase === "committing";
-      const active = syncing || progress !== null && !commitFinished(progress.phase);
-      const hasSession = typeof sessionId === "string" && sessionId !== "";
-      const navOffline = nav && !hasSession && (ovStatus.error !== "" || ovStatus.status?.connected === false);
-      const navConnecting = nav && !hasSession && !navOffline && ovStatus.loading !== true && ovStatus.status?.connected !== true;
-      const tone = active ? "running" : navOffline ? "error" : navConnecting ? "idle" : actionError !== "" ? "error" : syncTone(state);
-      const text = syncing ? waiting ? t("syncWaiting") : phase === "compacting" ? t("syncCompacting") : t("syncExtracting") : active ? progress?.phase === "running" ? t("syncExtracting") : t("syncQueued") : busy ? t("syncCommitting") : !hasSession ? navOffline ? t("navOffline") : navConnecting ? t("navConnecting") : t("navNoSession") : actionError !== "" ? t("syncFailed") : syncLabel(tone, state, t);
-      const lastTaskError = String(state?.lastTask?.error ?? state?.lastTask?.cause ?? "").replace(/^Error:\s*/, "").trim();
-      const stateError = actionError !== "" ? actionError : pollError !== "" ? pollError : lastTaskError !== "" ? lastTaskError : String(state?.error ?? "").trim();
-      const hint = stateError !== "" ? stateError : navOffline ? ovStatus.error || t("navOffline") : nav ? t("navChipHint") : t("syncCompactHint");
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+      const session = useSessionSync(hasSession ? sessionId : void 0);
+      const global = useOvStore(!hasSession);
+      const phase = String(session.state?.sync?.phase ?? "idle");
+      const waiting = phase === "compacting" && session.state?.sync?.waiting === true;
+      const running = session.action !== null || session.state?.runningTask != null || phase === "compacting";
+      const offline = !hasSession && (global.error !== "" || global.status?.connected === false);
+      const connecting = !hasSession && !offline && global.loading === true && global.updatedAt === 0;
+      const tone = session.actionError !== "" ? "error" : running ? "running" : offline ? "error" : syncTone(session.state);
+      const lastTaskError = String(session.state?.lastTask?.error ?? session.state?.lastTask?.cause ?? "").replace(/^Error:\s*/, "").trim();
+      const stateError = pickError({
+        actionError: session.actionError,
+        pollError: session.pollError,
+        lastTaskError,
+        stateError: String(session.state?.error ?? "")
+      });
+      const text = !hasSession ? offline ? t("navOffline") : connecting ? t("navConnecting") : t("navNoSession") : session.actionError !== "" ? t("syncFailed") : running ? waiting ? t("syncWaiting") : phase === "compacting" ? t("syncCompacting") : t("syncSyncing") : syncLabel(syncTone(session.state), session.state, t);
+      const hint = stateError !== "" ? stateError : t("topChipHint");
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
         "button",
         {
           type: "button",
-          className: `ovsync-chip ovsync-tone-${tone}${nav ? " ovsync-chipNav" : ""}`,
-          "data-ov-nav": nav ? "" : void 0,
-          onClick: () => void sync(),
-          disabled: busy || syncing || nav && !hasSession,
+          className: `ov-topChip ov-topChip-tone-${tone}`,
+          "data-ov-top-chip": "openviking",
+          "data-ov-tone": tone,
+          onClick: () => {
+            if (hasSession) openOvPanel(ctx);
+          },
+          disabled: !hasSession,
           title: hint,
-          "aria-label": stateError !== "" ? `${text} \u2014 ${stateError}` : hint,
+          "aria-label": stateError !== "" ? `${text} \u2014 ${stateError}` : text,
           children: [
-            nav ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpenVikingIcon, { size: 14, active, className: "ovsync-chipIcon" }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `ovsync-dot${active ? " ovsync-dotBusy" : ""}`, "aria-hidden": "true" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-chipText", children: text })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-topChip-dot", "aria-hidden": "true" }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-topChipText", children: text })
           ]
         }
       );
@@ -2757,104 +3040,268 @@ window.__ModuleLoader__.load({
     function useCurrentSessionId(ctx) {
       const current = ctx?.uiSession?.current;
       const source = current ?? null;
-      const subscribe = (0, import_react.useCallback)(
+      const subscribe = (0, import_react2.useCallback)(
         (cb) => source ? source.subscribe(cb) : () => {
         },
         [source]
       );
-      const getSnapshot = (0, import_react.useCallback)(() => {
+      const getSnapshot = (0, import_react2.useCallback)(() => {
         const key = source?.value?.key;
         return typeof key === "string" && key !== "" ? key : void 0;
       }, [source]);
-      return (0, import_react.useSyncExternalStore)(subscribe, getSnapshot, getSnapshot);
+      return (0, import_react2.useSyncExternalStore)(subscribe, getSnapshot, getSnapshot);
     }
-    function OpenVikingPanel({ ctx, t, sessionId: sessionIdProp }) {
+    function SessionPanel({ ctx, t, sessionId: sessionIdProp }) {
+      useStyle();
       const current = useCurrentSessionId(ctx);
-      const sessionId = sessionIdProp ?? current;
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ovside-panel", "data-ov-panel": "openviking", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpenVikingView, { ctx, t, sessionId, embedded: true }) });
+      const sessionId = current ?? sessionIdProp;
+      const session = useSessionSync(sessionId);
+      const hasSession = typeof sessionId === "string" && sessionId !== "";
+      const global = useOvStore(hasSession);
+      const recent = (global.status?.tasks?.recent ?? []).filter((task) => task.resourceId === sessionId).slice(0, 3);
+      const running = session.action !== null || session.state?.runningTask != null;
+      const tone = session.actionError !== "" ? "error" : running ? "running" : syncTone(session.state);
+      const stage = session.progress?.stage || session.state?.runningTask?.stage || "";
+      const error = pickError({
+        actionError: session.actionError,
+        pollError: session.pollError,
+        lastTaskError: String(session.state?.lastTask?.error ?? ""),
+        stateError: String(session.state?.error ?? "")
+      });
+      if (!hasSession) {
+        return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-sessionPanel", "data-ov-panel": "session", "data-ov-width": "narrow", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-empty", children: t("navNoSession") }) });
+      }
+      const shortId = sessionId.length > 14 ? `${sessionId.slice(0, 12)}\u2026` : sessionId;
+      const commits = Number(session.state?.commitCount ?? 0);
+      const lastCommitAt = String(session.state?.lastCommitAt ?? "");
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-sessionPanel", "data-ov-panel": "session", "data-ov-width": "narrow", "data-ov-session-id": sessionId, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "ov-sessionPanelHead", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(OvStatusDot, { tone, pulse: running }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-sessionPanelHeadText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-sessionPanelTitle", children: t("sessionPanelTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-sessionPanelId", title: sessionId, children: shortId })
+          ] }),
+          running ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Pill, { active: true, children: session.compacting ? t("syncCompacting") : t("syncExtracting") }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          OvMeter,
+          {
+            pending: Number(session.state?.pendingTokens ?? 0),
+            threshold: Number(session.state?.threshold ?? 0),
+            tone,
+            label: t("pendingTokens")
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(OvStageTrail, { stage, running, t }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("dl", { className: "ov-sessionMeta", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-sessionMetaRow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: t("commits") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { children: commits })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-sessionMetaRow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dt", { children: t("lastCommit") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("dd", { title: lastCommitAt, children: lastCommitAt !== "" ? formatTime(lastCommitAt) : "\u2014" })
+          ] })
+        ] }),
+        error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-error ov-sessionError", role: "alert", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-sessionErrorText", children: error }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            import_dsh_client_ui_primitives.Button,
+            {
+              size: "sm",
+              variant: "outline",
+              "data-ov-action": "retry",
+              onClick: () => {
+                ovStore.clearActionError(sessionId);
+                void ovStore.retry(sessionId);
+              },
+              children: t("retry")
+            }
+          )
+        ] }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-sessionActions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            import_dsh_client_ui_primitives.Button,
+            {
+              size: "sm",
+              variant: "primary",
+              "data-ov-action": "sync",
+              disabled: session.busy || session.compacting,
+              onClick: () => void ovStore.sync(sessionId),
+              children: t("syncAndCompact")
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            import_dsh_client_ui_primitives.Button,
+            {
+              size: "sm",
+              variant: "outline",
+              "data-ov-action": "commit",
+              disabled: session.busy || session.compacting,
+              onClick: () => void ovStore.commit(sessionId),
+              children: t("commitOnly")
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            import_dsh_client_ui_primitives.Button,
+            {
+              size: "sm",
+              variant: "ghost",
+              "data-ov-action": "refresh",
+              disabled: session.busy,
+              onClick: () => void ovStore.refreshSession(sessionId, { force: true }),
+              children: t("refresh")
+            }
+          )
+        ] }),
+        recent.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-sessionRecent", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h4", { className: "ov-sessionRecentTitle", children: t("recentSessionTasks") }),
+          recent.map((task) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-sessionRecentItem", "data-ov-recent-task": true, "data-session-id": task.resourceId, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: task.type }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: task.status }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: task.stage })
+          ] }, task.taskId))
+        ] }) : null
+      ] });
     }
     function OpenVikingNavIcon({
       size = 18,
       active = false
     }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovnav-icon", "data-ov-nav-icon": "openviking", "data-active": active ? "true" : void 0, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OpenVikingLogo, { size }) });
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ovnav-icon", "data-ov-nav-icon": "openviking", "data-active": active ? "true" : void 0, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(OpenVikingLogo, { size }) });
     }
-    function OpenVikingNavCount({
-      ctx,
-      t,
-      wide = false
-    }) {
-      const { status } = useOvStatus(ctx);
-      const pending = Number(status?.queue?.pending ?? 0) + Number(status?.queue?.inProgress ?? 0);
-      if (wide !== true || pending <= 0) return null;
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovnav-count", title: t("navOverviewDesc"), children: pending > 99 ? "99+" : String(pending) });
+    function OpenVikingNavCount({ t, wide = false }) {
+      const snapshot = useOvStore(wide === true);
+      const failed = Number(snapshot.status?.tasks?.counts?.failed ?? 0);
+      if (wide !== true || failed <= 0) return null;
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ovnav-count ovnav-countError", title: t("navFailedDesc"), children: failed > 99 ? "99+" : String(failed) });
     }
-    function OpenVikingOverview({
+    function GlobalPage({
       ctx,
       t,
       sessionId: sessionIdProp
     }) {
+      useStyle();
+      const [tab, setTab] = (0, import_react2.useState)("overview");
+      const [localeRevision, setLocaleRevision] = (0, import_react2.useState)(0);
+      const [repairing, setRepairing] = (0, import_react2.useState)(false);
+      const [repair, setRepair] = (0, import_react2.useState)(null);
       const current = useCurrentSessionId(ctx);
-      const sessionId = sessionIdProp ?? current;
-      const sync = useOvSync(ctx, sessionId);
-      const { status, error, loading, refresh } = useOvStatus(ctx);
+      const sessionId = current ?? sessionIdProp;
+      const hasSession = typeof sessionId === "string" && sessionId !== "";
+      const global = useOvStore(true);
+      const session = useSessionSync(hasSession ? sessionId : void 0);
+      const status = global.status;
+      const running = session.action !== null || session.state?.runningTask != null || session.compacting;
+      const tone = session.actionError !== "" ? "error" : running ? "running" : syncTone(session.state);
+      const stage = session.progress?.stage || session.state?.runningTask?.stage || "";
       const healthLabel = status === null ? t("disconnected") : status.connected ? t("queueHealthy") : t("disconnected");
-      const metrics = [
-        { key: "sessions", label: t("sessionTotal"), value: status?.sessions?.total ?? null },
-        { key: "pending", label: t("queuePending"), value: status?.queue?.pending ?? null },
-        { key: "running", label: t("queueInProgress"), value: status?.queue?.inProgress ?? null },
-        { key: "memories", label: t("memoryTotal"), value: status?.memories?.total ?? null }
+      const error = global.error;
+      const kpis = [
+        { key: "sessions", label: t("globalSessions"), value: status?.sessions?.total ?? null },
+        { key: "pending", label: t("globalPending"), value: status?.queue?.pending ?? null },
+        { key: "running", label: t("globalRunning"), value: status?.queue?.inProgress ?? null },
+        { key: "memories", label: t("globalMemories"), value: status?.memories?.total ?? null },
+        { key: "failed", label: t("globalFailed"), value: status?.tasks?.counts?.failed ?? null }
       ];
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ovside-panel ov-overview", "data-ov-panel": "openviking-overview", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "ov-pulseHeader", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-pulseHeading", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-pulseEyebrow", children: t("flowEyebrow") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-pulseTitleRow", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-pulseBeacon", "aria-hidden": "true", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {})
+      (0, import_react2.useEffect)(() => {
+        return ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1));
+      }, [ctx.locale]);
+      const repairTasks = (0, import_react2.useCallback)(
+        async (taskIds) => {
+          setRepairing(true);
+          try {
+            const result = await ctx.connection.rpc.call("/api", REPAIR_ENDPOINT, { taskIds });
+            if (!result?.ok) {
+              setRepair({ ok: false, results: [], error: String(result?.error?.message ?? "unknown error") });
+            } else {
+              setRepair(result.value);
+            }
+          } catch (cause) {
+            setRepair({ ok: false, results: [], error: String(cause?.message ?? cause) });
+          } finally {
+            setRepairing(false);
+            await ovStore.refreshStatus({ force: true });
+          }
+        },
+        [ctx.connection]
+      );
+      const tabs = (0, import_react2.useMemo)(() => statusTabs(t), [localeRevision, t]);
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ovside-panel ov-global", "data-ov-panel": "global", "data-ov-width": "wide", "data-ov-session-id": hasSession ? sessionId : void 0, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "ov-globalHeader", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-globalHeading", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-pulseEyebrow", children: t("flowEyebrow") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-globalTitleRow", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-pulseBeacon", "aria-hidden": "true", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {}),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {}),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {})
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "ov-title ov-pulseTitle", children: t("navOverview") }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-pulseBadge", "data-state": status === null ? "offline" : status.connected ? "ok" : "warn", title: healthLabel, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-pulseBadgeDot", "aria-hidden": "true" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { className: "ov-title", "data-ov-global-title": true, children: t("globalTitle") }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-pulseBadge", "data-state": status === null ? "offline" : status.connected ? "ok" : "warn", title: healthLabel, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-pulseBadgeDot", "aria-hidden": "true" }),
                 healthLabel
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ov-subtitle ov-pulseSubtitle", children: t("navOverviewDesc") })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-subtitle", children: t("globalDesc") })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-pulseStats", role: "group", "aria-label": t("flowTitle"), children: metrics.map((metric) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-pulseStat", "data-key": metric.key, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-pulseStatLabel", children: metric.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-pulseStatValue", children: metric.value === null ? "\u2014" : metric.value })
-          ] }, metric.key)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-pulseActions", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", onClick: () => void refresh(), disabled: loading, children: loading ? t("refreshing") : t("refresh") }) })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "ghost", onClick: () => void ovStore.refreshStatus({ force: true }), disabled: global.loading, children: global.loading ? t("refreshing") : t("refresh") })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SessionStatusCard, { t, sessionId, sync }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemoryFlow, { t, status, sync }),
-        error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-error", role: "alert", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-globalKpi", "data-ov-global-kpi": true, role: "group", "aria-label": t("flowTitle"), children: kpis.map((kpi) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-kpi", "data-key": kpi.key, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-kpiValue", children: kpi.value === null ? "\u2014" : kpi.value }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-kpiLabel", children: kpi.label })
+        ] }, kpi.key)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-sessionMini", "data-ov-session-mini": true, "data-ov-session-id": hasSession ? sessionId : void 0, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "ov-sessionMiniHead", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(OvStatusDot, { tone, pulse: running }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-sessionMiniTitle", children: t("sessionPanelTitle") }),
+            hasSession ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-sessionMiniId", title: sessionId, children: sessionId }) : null
+          ] }),
+          hasSession ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              OvMeter,
+              {
+                pending: Number(session.state?.pendingTokens ?? 0),
+                threshold: Number(session.state?.threshold ?? 0),
+                tone,
+                label: t("pendingTokens"),
+                compact: true
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(OvStageTrail, { stage, running, t, compact: true }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-sessionMiniActions", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "outline", "data-ov-action": "open-right", onClick: () => openOvPanel(ctx), children: t("openRightPanel") }) })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-empty", children: t("navNoSession") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(MemoryFlow, { t, status, session }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.SegmentedTabs, { items: tabs, value: tab, onChange: (value) => setTab(value), label: t("globalTitle") }),
+        error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-error", role: "alert", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
             t("failed"),
             ": ",
             error
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", onClick: () => void refresh(), children: t("reload") })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "outline", onClick: () => void ovStore.refreshStatus({ force: true }), children: t("reload") })
         ] }) : null,
-        status !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ServerConfig, { status, t }) : null
+        status === null && error === "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-loading", children: t("refreshing") }) : null,
+        status !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-globalView", "data-ov-global-view": true, "data-ov-view": tab, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          StatusPanels,
+          {
+            status,
+            tab,
+            t,
+            repair,
+            repairing,
+            onRepair: (taskIds) => void repairTasks(taskIds),
+            onDismissRepair: () => setRepair(null)
+          }
+        ) }) : null
       ] });
     }
-    function flowStepOf(stage) {
-      const key = String(stage ?? "").trim().toLowerCase();
-      if (key === "extracting" || key === "extract" || key === "llm") return "extract";
-      if (key === "embedding" || key === "embed" || key === "vector") return "embed";
-      if (key === "semantic") return "write";
-      return null;
-    }
-    var FLOW_STEP_ORDER = ["extract", "embed", "write"];
-    function MemoryFlow({ t, status, sync }) {
+    function MemoryFlow({ t, status, session }) {
       const inProgress = status?.queue?.inProgress ?? null;
-      const task = sync.state?.runningTask ?? null;
-      const busy = task !== null || Number(inProgress ?? 0) > 0;
+      const task = session.state?.runningTask ?? null;
+      const busy = session.action !== null || session.compacting || task !== null || Number(inProgress ?? 0) > 0;
       const activeStep = flowStepOf(task?.stage);
       const activeIndex = activeStep === null ? -1 : FLOW_STEP_ORDER.indexOf(activeStep);
       const stageRaw = String(task?.stage ?? "").trim();
@@ -2876,44 +3323,44 @@ window.__ModuleLoader__.load({
         { key: "memories", role: "count", label: t("memoryTotal"), value: status?.memories?.total ?? null }
       ];
       const chain = boxes.map((box) => `${box.label} ${box.value === null ? "\u2014" : box.value}`).join(" \u2192 ");
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-flow", "data-ov-flow": busy ? "busy" : "idle", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-flowHead", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-flowIcon", "aria-hidden": "true", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {})
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-flow", "data-ov-flow": busy ? "busy" : "idle", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-flowHead", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-flowIcon", "aria-hidden": "true", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {})
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-flowText", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-flowTitle", children: t("flowTitle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-flowSubtitle", children: t("flowSubtitle") })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-flowText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-flowTitle", children: t("flowTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-flowSubtitle", children: t("flowSubtitle") })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-flowChip", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-flowToneDot", "aria-hidden": "true" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-flowTone", title: tone, children: tone })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-flowChip", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-flowToneDot", "aria-hidden": "true" }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-flowTone", title: tone, children: tone })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-flowLegend", "aria-hidden": "true", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-flowLegendItem", "data-tone": "idle", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-flowLegend", "aria-hidden": "true", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-flowLegendItem", "data-tone": "idle", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {}),
             t("flowStepWaiting")
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-flowLegendItem", "data-tone": "active", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-flowLegendItem", "data-tone": "active", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {}),
             t("flowStepRunning")
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-flowLegendItem", "data-tone": "done", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-flowLegendItem", "data-tone": "done", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", {}),
             t("flowStepDone")
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-flowLegendItem ov-flowLegendEdge", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-flowLegendItem ov-flowLegendEdge", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("b", {}),
             t("flowBusy")
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-flowCanvas", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-flowTrack", role: "group", "aria-label": `${t("flowTitle")}\uFF1A${chain}`, children: boxes.map((box, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(React.Fragment, { children: [
-            index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-flowArrow", "aria-hidden": "true" }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-flowCanvas", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-flowTrack", role: "group", "aria-label": `${t("flowTitle")}\uFF1A${chain}`, children: boxes.map((box, index) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(React.Fragment, { children: [
+            index > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-flowArrow", "aria-hidden": "true" }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
               "div",
               {
                 className: "ov-flowBox",
@@ -2923,317 +3370,16 @@ window.__ModuleLoader__.load({
                 "data-active": box.active === true ? "true" : void 0,
                 title: `${box.label} ${box.value === null ? "\u2014" : box.value}`,
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-flowBoxDot", "aria-hidden": "true" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-flowBoxLabel", children: box.label }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-flowBoxValue", children: box.value === null ? "\u2014" : box.value })
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-flowBoxDot", "aria-hidden": "true" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-flowBoxLabel", children: box.label }),
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-flowBoxValue", children: box.value === null ? "\u2014" : box.value })
                 ]
               }
             )
           ] }, box.key)) }),
-          task !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-flowMeta", children: `${String(task.type ?? "")} \xB7 ${String(task.taskId).slice(0, 8)}` }) : null
+          task !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-flowMeta", children: `${String(task.type ?? "")} \xB7 ${String(task.taskId).slice(0, 8)}` }) : null
         ] })
       ] });
-    }
-    function SyncProgress({ sync, t }) {
-      const running = sync.phase === "compacting" || sync.phase === "committing";
-      let text = "";
-      if (sync.phase === "compacting") {
-        text = sync.waiting === true ? t("syncWaiting") : t("syncCompacting");
-      } else if (sync.phase === "committing") {
-        text = t("syncExtracting");
-      } else if (sync.phase === "done") {
-        const parts = [t("syncDoneTitle")];
-        if (sync.condensed > 0) {
-          parts.push(t("syncCondensed").replace("{n}", String(sync.condensed)).replace("{tokens}", formatTokensShort(sync.tokens)));
-        }
-        if (sync.memories > 0) parts.push(`${sync.memories} ${t("syncMemories")}`);
-        if (sync.durationSeconds !== null) parts.push(`${sync.durationSeconds}s`);
-        text = parts.join(" \xB7 ");
-      } else if (sync.phase === "failed") {
-        const cause = sync.cause === "" ? "" : ` \xB7 ${causeLabel(sync.cause, t)}`;
-        text = `${t("syncFailedTitle")}${cause}${sync.error === "" ? "" : ` \xB7 ${sync.error}`}`;
-      } else {
-        return null;
-      }
-      const className = [
-        "ovsync-progress",
-        running ? "ovsync-progress-active" : "",
-        sync.phase === "done" ? "ovsync-progress-done" : "",
-        sync.phase === "failed" ? "ovsync-progress-failed" : ""
-      ].filter((item) => item !== "").join(" ");
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className, role: running ? "progressbar" : void 0, "aria-busy": running ? "true" : void 0, children: [
-        running ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-progressTrack", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-progressFill" }) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-progressText", children: text })
-      ] });
-    }
-    function CommitProgress({ progress, t }) {
-      const active = !commitFinished(progress.phase);
-      const memories = progress.memoriesWritten + progress.memoriesEdited + progress.memoriesDeleted;
-      let text = "";
-      if (active) {
-        text = progress.phase === "running" ? t("syncExtracting") : t("syncQueued");
-      } else if (progress.phase === "done") {
-        const parts = [t("syncDoneTitle")];
-        if (memories > 0) parts.push(`${memories} ${t("syncMemories")}`);
-        if (progress.totalTokens > 0) parts.push(`${formatTokensShort(progress.totalTokens)} ${t("syncTokens")}`);
-        if (progress.durationSeconds !== null) parts.push(`${progress.durationSeconds}s`);
-        text = parts.join(" \xB7 ");
-      } else if (progress.phase === "cancelled") {
-        text = t("syncCancelledTitle");
-      } else {
-        const cause = progress.cause === "" ? "" : ` \xB7 ${causeLabel(progress.cause, t)}`;
-        text = `${t("syncFailedTitle")}${cause}`;
-      }
-      const className = [
-        "ovsync-progress",
-        active ? "ovsync-progress-active" : "",
-        progress.phase === "done" ? "ovsync-progress-done" : "",
-        progress.phase === "failed" || progress.phase === "cancelled" ? "ovsync-progress-failed" : ""
-      ].filter((item) => item !== "").join(" ");
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className, role: active ? "progressbar" : void 0, "aria-busy": active ? "true" : void 0, children: [
-        active ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-progressTrack", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-progressFill" }) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-progressText", children: text })
-      ] });
-    }
-    function OpenVikingView({
-      ctx,
-      t,
-      sessionId,
-      embedded
-    }) {
-      useStyle();
-      const { status, error, loading, refresh } = useOvStatus(ctx);
-      const sync = useOvSync(ctx, sessionId);
-      (0, import_react.useEffect)(() => {
-        reportBinding(ctx, sessionId, "view");
-      }, [ctx, sessionId]);
-      const [tab, setTab] = (0, import_react.useState)("overview");
-      const [localeRevision, setLocaleRevision] = (0, import_react.useState)(0);
-      const [repairing, setRepairing] = (0, import_react.useState)(false);
-      const [repair, setRepair] = (0, import_react.useState)(null);
-      (0, import_react.useEffect)(() => {
-        return ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1));
-      }, [ctx.locale]);
-      const repairTasks = (0, import_react.useCallback)(
-        async (taskIds) => {
-          setRepairing(true);
-          try {
-            const result = await ctx.connection.rpc.call("/api", REPAIR_ENDPOINT, { taskIds });
-            if (!result?.ok) {
-              setRepair({ ok: false, results: [], error: String(result?.error?.message ?? "unknown error") });
-            } else {
-              setRepair(result.value);
-            }
-          } catch (cause) {
-            setRepair({ ok: false, results: [], error: String(cause?.message ?? cause) });
-          } finally {
-            setRepairing(false);
-            await refresh();
-          }
-        },
-        [ctx.connection, refresh]
-      );
-      (0, import_react.useEffect)(() => {
-        if (embedded === true) return;
-        document.body.classList.add("ovview-open");
-        return () => document.body.classList.remove("ovview-open");
-      }, [embedded]);
-      const commitActive = sync.progress !== null && !commitFinished(sync.progress.phase);
-      const syncPhase = String(sync.state?.sync?.phase ?? "idle");
-      const syncing = sync.compacting || syncPhase === "compacting" || syncPhase === "committing";
-      const tone = commitActive || syncing ? "running" : sync.actionError !== "" ? "error" : syncTone(sync.state);
-      const pending = Number(sync.state?.pendingTokens ?? 0);
-      const threshold = Number(sync.state?.threshold ?? 0);
-      const tabs = (0, import_react.useMemo)(() => statusTabs(t), [localeRevision, t]);
-      const syncMeta = [
-        `${t("syncPending")} ${formatTokensShort(pending)}${threshold > 0 ? ` / ${formatTokensShort(threshold)}` : ""}`,
-        `${t("syncCommits")} ${sync.state?.commitCount ?? 0}`,
-        `${t("syncLastCommit")} ${sync.state?.lastCommitAt ? formatTime(sync.state.lastCommitAt) : t("syncNever")}`
-      ].join(" \xB7 ");
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: `ovview-root${tab === "studio" ? " ovview-studio" : ""}`, "data-locale-revision": localeRevision, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: `ovsync-bar ovsync-tone-${tone}`, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ovsync-barMain", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-dot ovsync-dotLg", "aria-hidden": "true" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ovsync-barText", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ovsync-barTitle", children: [
-                t("syncTitle"),
-                " \xB7 ",
-                syncLabel(tone, sync.state, t)
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ovsync-barMeta", children: syncMeta }),
-              sync.progress !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitProgress, { progress: sync.progress, t }) : null,
-              sync.state?.sync ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SyncProgress, { sync: sync.state.sync, t }) : null
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ovsync-barActions", children: [
-            sync.taskId !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ovsync-barMeta", children: t("syncCommitted").replace("{id}", sync.taskId.slice(0, 8)) }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", onClick: () => void sync.reload(), disabled: loading, children: loading ? t("refreshing") : t("refresh") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-              "button",
-              {
-                type: "button",
-                className: "ovsync-commitBtn",
-                onClick: () => void sync.sync(),
-                disabled: sync.busy || syncing,
-                title: t("syncCompactHint"),
-                children: syncing ? sync.state?.sync?.waiting === true ? t("syncWaiting") : syncPhase === "compacting" ? t("syncCompacting") : t("syncExtracting") : t("syncCompact")
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-              "button",
-              {
-                type: "button",
-                className: "ovsync-commitBtn ovsync-commitBtnSecondary",
-                onClick: () => void sync.commit(),
-                disabled: sync.busy || syncing,
-                title: t("syncHint"),
-                children: sync.busy ? t("syncCommitting") : t("syncCommit")
-              }
-            )
-          ] })
-        ] }),
-        error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-error", role: "alert", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-            t("failed"),
-            ": ",
-            error
-          ] })
-        ] }) : null,
-        sync.actionError !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-error", role: "alert", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sync.actionError })
-        ] }) : null,
-        sync.pollError !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-error", role: "status", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "warning", size: 10 }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sync.pollError })
-        ] }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.SegmentedTabs, { items: tabs, value: tab, onChange: (value) => setTab(value), label: t("title") }),
-        tab === "overview" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SessionStatusCard, { t, sessionId, sync }) : null,
-        status === null ? error === "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-loading", children: t("refreshing") }) : null : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          StatusPanels,
-          {
-            status,
-            tab,
-            t,
-            repair,
-            repairing,
-            onRepair: (taskIds) => void repairTasks(taskIds),
-            onDismissRepair: () => setRepair(null)
-          }
-        )
-      ] });
-    }
-    function stageText(stage, t) {
-      const key = String(stage ?? "").trim().toLowerCase();
-      if (key === "") return t("stageUnknown");
-      if (key === "pending" || key === "queued") return t("stagePending");
-      if (key === "extracting" || key === "extract" || key === "llm") return t("stageExtracting");
-      if (key === "embedding" || key === "embed" || key === "vector") return t("stageEmbedding");
-      if (key === "semantic") return t("stageSemantic");
-      if (key === "completed" || key === "done") return t("stageCompleted");
-      if (key === "failed") return t("stageFailed");
-      return key;
-    }
-    function SessionStatusCard({ t, sessionId, sync }) {
-      const state = sync.state;
-      const hasSession = typeof sessionId === "string" && sessionId !== "";
-      const phase = String(state?.sync?.phase ?? "idle");
-      const running = sync.compacting || phase === "compacting" || phase === "committing";
-      const tone = sync.actionError !== "" ? "error" : running ? "running" : syncTone(state);
-      const pending = Number(state?.pendingTokens ?? 0);
-      const threshold = Number(state?.threshold ?? 0);
-      const task = state?.runningTask ?? null;
-      const lastTaskError = String(state?.lastTask?.error ?? state?.lastTask?.cause ?? "").replace(/^Error:\s*/, "").trim();
-      const stateError = sync.actionError !== "" ? sync.actionError : sync.pollError !== "" ? sync.pollError : lastTaskError !== "" ? lastTaskError : String(state?.error ?? "").trim();
-      const percent = threshold > 0 ? Math.max(0, Math.min(100, Math.round(pending / threshold * 100))) : 0;
-      const progMode = !hasSession ? "idle" : tone === "error" ? "error" : running ? "run" : "ratio";
-      const progValue = progMode === "run" ? t("syncSyncing") : progMode === "idle" ? "\u2014" : `${percent}%`;
-      const rows = [
-        { key: "session", label: t("sessionStatusId"), value: hasSession ? String(sessionId) : t("sessionStatusNone") },
-        {
-          key: "pending",
-          label: t("sessionStatusPending"),
-          value: `${formatTokensShort(pending)}${threshold > 0 ? ` / ${formatTokensShort(threshold)}` : ""}`
-        },
-        { key: "commits", label: t("sessionStatusCommits"), value: String(state?.commitCount ?? 0) },
-        {
-          key: "lastCommit",
-          label: t("sessionStatusLastCommit"),
-          value: state?.lastCommitAt ? formatTime(state.lastCommitAt) : t("syncNever")
-        },
-        {
-          key: "task",
-          label: t("sessionStatusTask"),
-          value: task ? `${String(task.taskId).slice(0, 8)} \xB7 ${String(task.status)}` : t("sessionStatusIdle")
-        },
-        // 运行中任务的具体步骤（LLM 提取 / 向量嵌入…），没有运行任务时不占一行。
-        ...task && String(task.stage ?? "").trim() !== "" ? [{ key: "stage", label: t("sessionStatusStage"), value: stageText(task.stage, t) }] : []
-      ];
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: `ov-session ovsync-tone-${tone}`, "data-ov-session-card": "openviking", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-sessionHead", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `ovsync-dot ovsync-dotLg${running ? " ovsync-dotBusy" : ""}`, "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-sessionTitle", children: t("sessionStatus") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-sessionTone", children: hasSession ? syncLabel(tone, state, t) : t("navNoSession") })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-sessionProg", "data-ov-prog": progMode, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-sessionProgHead", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-sessionProgLabel", children: t("sessionStatusProgress") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-sessionProgValue", children: progValue })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            "div",
-            {
-              className: "ov-sessionProgTrack",
-              role: progMode === "run" ? "progressbar" : void 0,
-              "aria-busy": progMode === "run" ? "true" : void 0,
-              "aria-valuemin": progMode === "ratio" || progMode === "error" ? 0 : void 0,
-              "aria-valuemax": progMode === "ratio" || progMode === "error" ? 100 : void 0,
-              "aria-valuenow": progMode === "ratio" || progMode === "error" ? percent : void 0,
-              children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-sessionProgFill", style: progMode === "ratio" || progMode === "error" ? { width: `${percent}%` } : void 0 })
-            }
-          )
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", { className: "ov-sessionRows", children: rows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-sessionRow", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { className: "ov-sessionKey", children: row.label }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { className: "ov-sessionValue", children: row.value })
-        ] }, row.key)) }),
-        stateError !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-sessionError", role: "alert", children: stateError }) : null
-      ] });
-    }
-    function useOvStatus(ctx) {
-      const [status, setStatus] = (0, import_react.useState)(null);
-      const [error, setError] = (0, import_react.useState)("");
-      const [loading, setLoading] = (0, import_react.useState)(false);
-      const enabled = ctx !== null && ctx !== void 0;
-      const refresh = (0, import_react.useCallback)(async () => {
-        if (!enabled) return;
-        setLoading(true);
-        try {
-          const result = await ctx.connection.rpc.call("/api", STATUS_ENDPOINT, {});
-          if (!result?.ok) {
-            setError(String(result?.error?.message ?? "unknown error"));
-            setStatus(null);
-          } else {
-            setStatus(result.value);
-            setError("");
-          }
-        } catch (cause) {
-          setError(String(cause?.message ?? cause));
-          setStatus(null);
-        } finally {
-          setLoading(false);
-        }
-      }, [ctx?.connection, enabled]);
-      (0, import_react.useEffect)(() => {
-        if (!enabled) return;
-        void refresh();
-        const timer = setInterval(() => {
-          void refresh();
-        }, 15e3);
-        return () => clearInterval(timer);
-      }, [refresh, enabled]);
-      return { status, error, loading, refresh };
     }
     function StatusPanels({
       status,
@@ -3244,11 +3390,11 @@ window.__ModuleLoader__.load({
       onRepair,
       onDismissRepair
     }) {
-      if (tab === "overview") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overview, { status, t });
-      if (tab === "capture") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Capture, { status, t });
-      if (tab === "memory") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Memory, { status, t });
+      if (tab === "overview") return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Overview, { status, t });
+      if (tab === "capture") return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Capture, { status, t });
+      if (tab === "memory") return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Memory, { status, t });
       if (tab === "tasks") {
-        return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           Tasks,
           {
             status,
@@ -3260,18 +3406,18 @@ window.__ModuleLoader__.load({
           }
         );
       }
-      if (tab === "components") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Components, { status, t });
-      if (tab === "studio") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioFrame, { url: status.url, t });
+      if (tab === "components") return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Components, { status, t });
+      if (tab === "studio") return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StudioFrame, { url: status.url, t });
       return null;
     }
     function StudioFrame({ url, t }) {
-      const [loaded, setLoaded] = (0, import_react.useState)(false);
+      const [loaded, setLoaded] = (0, import_react2.useState)(false);
       const base = String(url ?? "").replace(/\/+$/, "");
-      if (base === "") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-empty", children: t("studioNoUrl") });
+      if (base === "") return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-empty", children: t("studioNoUrl") });
       const src = `${base}/studio/home`;
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ovstudio", children: [
-        loaded ? null : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ovstudio-loading", children: t("studioLoading") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ovstudio", children: [
+        loaded ? null : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ovstudio-loading", children: t("studioLoading") }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "iframe",
           {
             className: "ovstudio-frame",
@@ -3295,69 +3441,73 @@ window.__ModuleLoader__.load({
       ];
     }
     function createSection(ctx, t) {
-      return function OpenVikingSection() {
-        const [tab, setTab] = (0, import_react.useState)("overview");
-        const [localeRevision, setLocaleRevision] = (0, import_react.useState)(0);
-        const [repairing, setRepairing] = (0, import_react.useState)(false);
-        const [repair, setRepair] = (0, import_react.useState)(null);
-        const { status, error, loading, refresh } = useOvStatus(ctx);
-        (0, import_react.useEffect)(() => {
-          return ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1));
-        }, [ctx.locale]);
-        const repairTasks = (0, import_react.useCallback)(
-          async (taskIds) => {
-            setRepairing(true);
-            try {
-              const result = await ctx.connection.rpc.call("/api", REPAIR_ENDPOINT, { taskIds });
-              if (!result?.ok) {
-                setRepair({ ok: false, results: [], error: String(result?.error?.message ?? "unknown error") });
-              } else {
-                setRepair(result.value);
-              }
-            } catch (cause) {
-              setRepair({ ok: false, results: [], error: String(cause?.message ?? cause) });
-            } finally {
-              setRepairing(false);
-              await refresh();
-            }
-          },
-          [ctx.connection, refresh]
-        );
-        useStyle();
-        const tabs = (0, import_react.useMemo)(() => statusTabs(t), [localeRevision, t]);
-        return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-page", "data-locale-revision": localeRevision, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "ov-header", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-headerText", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "ov-title", children: t("title") }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ov-subtitle", children: t("subtitle") })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", onClick: () => void refresh(), disabled: loading, children: loading ? t("refreshing") : t("refresh") })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.SegmentedTabs, { items: tabs, value: tab, onChange: (value) => setTab(value), label: t("title") }),
-          error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-error", role: "alert", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-              t("failed"),
-              ": ",
-              error
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", onClick: () => void refresh(), children: t("reload") })
-          ] }) : null,
-          status === null && error === "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-loading", children: t("refreshing") }) : null,
-          status !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            StatusPanels,
-            {
-              status,
-              tab,
-              t,
-              repair,
-              repairing,
-              onRepair: (taskIds) => void repairTasks(taskIds),
-              onDismissRepair: () => setRepair(null)
-            }
-          ) : null
-        ] });
+      return function OpenVikingSettingsSection() {
+        return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(SettingsSection, { ctx, t });
       };
+    }
+    function SettingsSection({ ctx, t }) {
+      const snapshot = useOvStore(true);
+      const [testing, setTesting] = (0, import_react2.useState)(false);
+      const [testResult, setTestResult] = (0, import_react2.useState)(null);
+      const [localeRevision, setLocaleRevision] = (0, import_react2.useState)(0);
+      (0, import_react2.useEffect)(() => ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1)), [ctx.locale]);
+      useStyle();
+      const test = async () => {
+        setTesting(true);
+        try {
+          await ovStore.refreshStatus({ force: true });
+          const next = ovStore.getSnapshot();
+          const status2 = next.status;
+          if (status2 !== null && status2.connected && next.error === "") {
+            const version = String(status2.version ?? "").trim();
+            setTestResult({ ok: true, text: version === "" ? t("testOk") : `${t("testOk")} \xB7 ${version}` });
+          } else {
+            const reason = next.error !== "" ? next.error : String(status2?.healthError ?? "");
+            setTestResult({ ok: false, text: reason === "" ? t("testFailed") : `${t("testFailed")}: ${reason}` });
+          }
+        } finally {
+          setTesting(false);
+        }
+      };
+      const status = snapshot.status;
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-page ov-settings", "data-ov-panel": "settings", "data-locale-revision": localeRevision, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "ov-header", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-headerText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { className: "ov-title", children: t("settingsTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-subtitle", children: t("settingsDesc") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_dsh_client_ui_primitives.Pill, { active: status?.connected === true, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: status === null ? "idle" : status.connected ? "done" : "error", size: 8 }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-badgeText", children: status === null ? t("refreshing") : status.connected ? t("connected") : t("notConnected") })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint ov-settingsReadonly", children: t("settingsReadonly") }),
+        snapshot.error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-error", role: "alert", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
+            t("failed"),
+            ": ",
+            snapshot.error
+          ] })
+        ] }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-settingBlock", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-settingTitle", children: t("connection") }),
+          status !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ServerConfig, { status, t }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-loading", children: t("refreshing") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-settingActions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "outline", "data-ov-action": "test-connection", disabled: testing, onClick: () => void test(), children: testing ? t("refreshing") : t("testConnection") }),
+            testResult !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-testResult", role: "status", "data-ov-test-result": testResult.ok ? "ok" : "failed", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: testResult.ok ? "done" : "error", size: 8 }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: testResult.text })
+            ] }) : null
+          ] })
+        ] }),
+        status !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("section", { className: "ov-settingBlock", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Capture, { status, t }) }) : null,
+        status !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("section", { className: "ov-settingBlock", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Components, { status, t }) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-settingBlock", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-settingTitle", children: t("logs") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint", children: t("settingsLogsHint") })
+        ] })
+      ] });
     }
     function checkStatus(check) {
       if (typeof check === "string") return check;
@@ -3367,90 +3517,83 @@ window.__ModuleLoader__.load({
     function Overview({ status, t }) {
       const checks = status.ready?.checks ?? {};
       const readyCount = Object.values(checks).filter((check) => checkStatus(check) === "ok").length;
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stack", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-hero", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-heroTop", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-heroText", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-workspace", children: t("workspace") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-url", children: status.url || t("empty") })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stack", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-hero", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-heroTop", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-heroText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-workspace", children: t("workspace") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-url", children: status.url || t("empty") })
           ] }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-badges", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_dsh_client_ui_primitives.Pill, { active: status.connected, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: status.connected ? "done" : "error", size: 8 }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-badgeText", children: status.connected ? t("connected") : t("disconnected") })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-badges", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_dsh_client_ui_primitives.Pill, { active: status.connected, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: status.connected ? "done" : "error", size: 8 }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-badgeText", children: status.connected ? t("connected") : t("disconnected") })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-badgeText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-badgeText", children: [
               t("version"),
               " ",
               status.version || t("empty")
             ] }) })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-actions", children: [
-            status.url !== "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { className: "ov-linkButton", href: status.url, target: "_blank", rel: "noreferrer", children: t("open") }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { className: "ov-linkButton ov-linkButtonGhost", href: "https://github.com/volcengine/OpenViking", target: "_blank", rel: "noreferrer", children: t("official") })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-actions", children: [
+            status.url !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("a", { className: "ov-linkButton", href: status.url, target: "_blank", rel: "noreferrer", children: t("open") }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("a", { className: "ov-linkButton ov-linkButtonGhost", href: "https://github.com/volcengine/OpenViking", target: "_blank", rel: "noreferrer", children: t("official") })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cards", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", { className: "ov-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardTitle", children: t("autoCapture") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardValue", children: status.autoCapture.enabled ? t("autoCaptureOn") : t("autoCaptureOff") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardHint", children: t("autoCaptureHint") })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cards", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "ov-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardTitle", children: t("autoCapture") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardValue", children: status.autoCapture.enabled ? t("autoCaptureOn") : t("autoCaptureOff") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardHint", children: t("autoCaptureHint") })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", { className: "ov-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardTitle", children: t("componentsTitle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cardValue", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "ov-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardTitle", children: t("componentsTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cardValue", children: [
               readyCount,
               "/",
               Object.keys(checks).length || 0,
               " ",
               t("componentReady")
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardHint", children: status.connected ? t("queueHealthy") : status.healthError || t("disconnected") })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardHint", children: status.connected ? t("queueHealthy") : status.healthError || t("disconnected") })
           ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stats", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, { label: t("memoryTotal"), value: status.memories?.total ?? null }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, { label: t("sessionTotal"), value: status.sessions.total }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, { label: t("queuePending"), value: status.queue.pending }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, { label: t("queueInProgress"), value: status.queue.inProgress })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ServerConfig, { status, t })
+        ] })
       ] });
     }
     function Capture({ status, t }) {
       const sourceLabel = status.autoCapture.source === "env" ? t("captureSourceEnv") : status.autoCapture.source === "ovcli.conf" ? t("captureSourceFile") : t("captureSourceDefault");
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stack", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cards", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", { className: "ov-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardTitle", children: t("autoCapture") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cardValue", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: status.autoCapture.enabled ? "done" : "idle", size: 10 }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: status.autoCapture.enabled ? t("autoCaptureOn") : t("autoCaptureOff") })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stack", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cards", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "ov-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardTitle", children: t("autoCapture") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cardValue", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: status.autoCapture.enabled ? "done" : "idle", size: 10 }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: status.autoCapture.enabled ? t("autoCaptureOn") : t("autoCaptureOff") })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cardHint", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cardHint", children: [
               t("captureSource"),
               ": ",
               sourceLabel
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", { className: "ov-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardTitle", children: t("commitThreshold") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cardValue", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "ov-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardTitle", children: t("commitThreshold") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cardValue", children: [
               status.captureConfig.commitTokenThreshold,
               " tokens"
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardHint", children: t("commitThresholdHint") })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardHint", children: t("commitThresholdHint") })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cards", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", { className: "ov-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardTitle", children: t("localPending") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardValue", children: status.pendingLocal }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardHint", children: t("localPendingHint") })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cards", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "ov-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardTitle", children: t("localPending") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardValue", children: status.pendingLocal }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardHint", children: t("localPendingHint") })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", { className: "ov-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardTitle", children: t("captureMode") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardValue", children: status.captureConfig.captureMode }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cardHint", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "ov-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardTitle", children: t("captureMode") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardValue", children: status.captureConfig.captureMode }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cardHint", children: [
               t("queuePending"),
               ": ",
               status.queue.pending ?? t("empty"),
@@ -3465,17 +3608,17 @@ window.__ModuleLoader__.load({
     }
     function Memory({ status, t }) {
       const categories = Object.entries(status.memories?.byCategory ?? {}).filter(([, count]) => count > 0);
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stack", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cards", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", { className: "ov-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardTitle", children: t("memoryTotal") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardValue", children: status.memories?.total ?? t("empty") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardHint", children: t("memoryVectorNote") })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stack", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cards", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "ov-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardTitle", children: t("memoryTotal") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardValue", children: status.memories?.total ?? t("empty") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardHint", children: t("memoryVectorNote") })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", { className: "ov-card", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardTitle", children: t("sessionsTitle") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-cardValue", children: status.sessions.total }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cardHint", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "ov-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardTitle", children: t("sessionsTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-cardValue", children: status.sessions.total }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cardHint", children: [
               t("sessionRecent"),
               ": ",
               status.sessions.recentCount,
@@ -3486,18 +3629,18 @@ window.__ModuleLoader__.load({
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-panel", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ov-panelTitle", children: t("memoryByCategory") }),
-          categories.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-empty", children: t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "ov-list", children: categories.map(([name, count]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "ov-listItem", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listLabel", children: name }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listValue", children: count })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("memoryByCategory") }),
+          categories.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-empty", children: t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "ov-list", children: categories.map(([name, count]) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabel", children: name }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue", children: count })
           ] }, name)) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-panel", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ov-panelTitle", children: t("sessionsTitle") }),
-          status.sessions.recent.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-empty", children: t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "ov-list", children: status.sessions.recent.map((session) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "ov-listItem", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listLabel ov-ellipsis", children: session.sessionId }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listValue", children: formatTime(session.modified) })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("sessionsTitle") }),
+          status.sessions.recent.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-empty", children: t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "ov-list", children: status.sessions.recent.map((session) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabel ov-ellipsis", children: session.sessionId }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue", children: formatTime(session.modified) })
           ] }, session.sessionId)) })
         ] })
       ] });
@@ -3512,17 +3655,17 @@ window.__ModuleLoader__.load({
     }) {
       const tasks = status.tasks;
       if (tasks === null || tasks === void 0) {
-        return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stack", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ov-hint", children: t("tasksHint") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-empty", children: t("empty") })
+        return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stack", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint", children: t("tasksHint") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-empty", children: t("empty") })
         ] });
       }
       if (tasks.error !== "") {
-        return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stack", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ov-hint", children: t("tasksHint") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-error", role: "alert", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+        return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stack", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint", children: t("tasksHint") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-error", role: "alert", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
               t("failed"),
               ": ",
               tasks.error
@@ -3540,90 +3683,90 @@ window.__ModuleLoader__.load({
         if (!node || typeof node.scrollIntoView !== "function") return;
         node.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }, [repair]);
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stack", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ov-hint", children: t("tasksHint") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stats", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, { label: t("taskTotal"), value: counts.total ?? 0 }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, { label: t("taskActive"), value: running }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, { label: t("taskFailed"), value: counts.failed ?? 0 }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stat, { label: t("taskLatest"), value: null, text: formatTime(tasks.latestAt) })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stack", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint", children: t("tasksHint") }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stats", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Stat, { label: t("taskTotal"), value: counts.total ?? 0 }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Stat, { label: t("taskActive"), value: running }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Stat, { label: t("taskFailed"), value: counts.failed ?? 0 }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Stat, { label: t("taskLatest"), value: null, text: formatTime(tasks.latestAt) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-cards", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-panel", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ov-panelTitle", children: t("taskByStatus") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { className: "ov-list", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusRow, { label: t("taskPending"), value: counts.pending ?? 0, state: "warning" }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusRow, { label: t("taskRunning"), value: counts.running ?? 0, state: "warning" }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusRow, { label: t("taskCompleted"), value: counts.completed ?? 0, state: "done" }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusRow, { label: t("taskFailed"), value: counts.failed ?? 0, state: counts.failed ? "error" : "idle" }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusRow, { label: t("taskUnresolved"), value: counts.unresolved ?? 0, state: counts.unresolved ? "warning" : "done" }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusRow, { label: t("taskCancelled"), value: (counts.cancelled ?? 0) + (counts.cancelling ?? 0), state: "idle" })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-cards", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("taskByStatus") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("ul", { className: "ov-list", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskPending"), value: counts.pending ?? 0, state: "warning" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskRunning"), value: counts.running ?? 0, state: "warning" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskCompleted"), value: counts.completed ?? 0, state: "done" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskFailed"), value: counts.failed ?? 0, state: counts.failed ? "error" : "idle" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskUnresolved"), value: counts.unresolved ?? 0, state: counts.unresolved ? "warning" : "done" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskCancelled"), value: (counts.cancelled ?? 0) + (counts.cancelling ?? 0), state: "idle" })
             ] }),
-            counts.failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ov-hint", children: t("taskUnresolvedHint") }) : null
+            counts.failed ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint", children: t("taskUnresolvedHint") }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-panel", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ov-panelTitle", children: t("taskByType") }),
-            byType.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-empty", children: t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "ov-list", children: byType.map(([name, count]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "ov-listItem", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listLabel ov-ellipsis", children: name }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listValue", children: count })
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("taskByType") }),
+            byType.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-empty", children: t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "ov-list", children: byType.map(([name, count]) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabel ov-ellipsis", children: name }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue", children: count })
             ] }, name)) })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-panel ov-repairBox", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-repairText", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ov-panelTitle", children: t("taskRepairAll") }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ov-hint ov-hintFlush", children: t("taskRepairHint") })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel ov-repairBox", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-repairText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("taskRepairAll") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint ov-hintFlush", children: t("taskRepairHint") })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-repairActions", children: [
-            repair !== null && repair.ok !== false ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-badgeText", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-repairActions", children: [
+            repair !== null && repair.ok !== false ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-badgeText", children: [
               t("taskUnresolved"),
               " ",
               counts.unresolved ?? 0
             ] }) }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", onClick: () => onRepair([]), disabled: repairing || (counts.failed ?? 0) === 0, children: repairing ? t("taskRepairing") : t("taskRepairStart") })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "outline", onClick: () => onRepair([]), disabled: repairing || (counts.failed ?? 0) === 0, children: repairing ? t("taskRepairing") : t("taskRepairStart") })
           ] })
         ] }),
-        repair !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { ref: repairBox, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RepairResult, { repair, t, onDismiss: onDismissRepair }) }) : null
+        repair !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { ref: repairBox, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(RepairResult, { repair, t, onDismiss: onDismissRepair }) }) : null
       ] });
     }
     function RepairResult({ repair, t, onDismiss }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-panel", role: "status", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-panelHeader", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ov-panelTitle", children: t("taskRepairResult") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-actions", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", onClick: onDismiss, children: t("dismiss") }) })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", role: "status", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-panelHeader", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("taskRepairResult") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-actions", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "ghost", onClick: onDismiss, children: t("dismiss") }) })
         ] }),
-        repair.ok === false ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-error ov-errorInline", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: repair.error || t("failed") })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-badges ov-badgesSpaced", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-badgeText", children: [
+        repair.ok === false ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-error ov-errorInline", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: "error" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: repair.error || t("failed") })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-badges ov-badgesSpaced", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-badgeText", children: [
               t("taskRepaired"),
               ": ",
               repair.retried ?? 0
             ] }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-badgeText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-badgeText", children: [
               t("taskCovered"),
               ": ",
               repair.covered ?? 0
             ] }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-badgeText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-badgeText", children: [
               t("taskNoPending"),
               ": ",
               repair.empty ?? 0
             ] }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-badgeText", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-badgeText", children: [
               t("taskUnresolved"),
               ": ",
               repair.failed ?? 0
             ] }) })
           ] }),
-          repair.results.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-empty", children: t("taskNoFailed") }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "ov-list ov-listSpaced", children: repair.results.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "ov-listItem ov-taskCell", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-listLabel ov-taskCell", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: item.ok === true ? "done" : "error", size: 10 }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listLabelText ov-ellipsis", children: item.taskId || "\u2014" })
+          repair.results.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-empty", children: t("taskNoFailed") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "ov-list ov-listSpaced", children: repair.results.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem ov-taskCell", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-listLabel ov-taskCell", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: item.ok === true ? "done" : "error", size: 10 }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabelText ov-ellipsis", children: item.taskId || "\u2014" })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listValue ov-ellipsis", children: `${actionLabel(item.action, t)} \xB7 ${item.message}` })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue ov-ellipsis", children: `${actionLabel(item.action, t)} \xB7 ${item.message}` })
           ] }, `${item.taskId}-${item.action}`)) })
         ] })
       ] });
@@ -3631,76 +3774,76 @@ window.__ModuleLoader__.load({
     function Components({ status, t }) {
       const checks = status.ready?.checks ?? {};
       const entries = Object.entries(checks);
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stack", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-panel", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ov-panelTitle", children: t("componentsTitle") }),
-          entries.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-empty", children: status.readyError || t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "ov-list", children: entries.map(([name, check]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "ov-listItem", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-listLabel", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state: checkStatus(check) === "ok" ? "done" : "warning", size: 10 }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listLabelText", children: name })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stack", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("componentsTitle") }),
+          entries.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-empty", children: status.readyError || t("empty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "ov-list", children: entries.map(([name, check]) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-listLabel", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state: checkStatus(check) === "ok" ? "done" : "warning", size: 10 }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabelText", children: name })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listValue", children: checkStatus(check) === "ok" ? t("componentReady") : t("componentNotReady") })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue", children: checkStatus(check) === "ok" ? t("componentReady") : t("componentNotReady") })
           ] }, name)) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "ov-panel", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "ov-panelTitle", children: t("queueTitle") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { className: "ov-list", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QueueRow, { label: t("queuePending"), value: status.queue.pending }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QueueRow, { label: t("queueInProgress"), value: status.queue.inProgress }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QueueRow, { label: t("queueProcessed"), value: status.queue.processed }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QueueRow, { label: t("queueErrors"), value: status.queue.hasErrors ? 1 : 0 })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("queueTitle") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("ul", { className: "ov-list", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(QueueRow, { label: t("queuePending"), value: status.queue.pending }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(QueueRow, { label: t("queueInProgress"), value: status.queue.inProgress }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(QueueRow, { label: t("queueProcessed"), value: status.queue.processed }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(QueueRow, { label: t("queueErrors"), value: status.queue.hasErrors ? 1 : 0 })
           ] })
         ] })
       ] });
     }
     function ServerConfig({ status, t }) {
-      const [open, setOpen] = (0, import_react.useState)(false);
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-stack", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+      const [open, setOpen] = (0, import_react2.useState)(false);
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-stack", "data-ov-server-config": "openviking", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
         import_dsh_client_ui_primitives.DisclosureRow,
         {
-          icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.IconChevronDownOutlineRegular, {}),
+          icon: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.IconChevronDownOutlineRegular, {}),
           title: t("serverConfig"),
           open,
           expandable: true,
           onToggle: () => setOpen((value) => !value),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { className: "ov-list ov-listSpaced", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfigRow, { label: t("serverUrl"), value: status.url || t("empty") }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfigRow, { label: t("serverApiKey"), value: status.apiKeyPresent ? status.apiKeyMasked : t("serverApiKeyMissing") }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfigRow, { label: t("serverAuthMode"), value: status.authMode || t("empty") }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfigRow, { label: t("serverVersion"), value: status.version || t("empty") }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfigRow, { label: t("serverCheckedAt"), value: formatTime(status.checkedAt) })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("ul", { className: "ov-list ov-listSpaced", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ConfigRow, { label: t("serverUrl"), value: status.url || t("empty") }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ConfigRow, { label: t("serverApiKey"), value: status.apiKeyPresent ? status.apiKeyMasked : t("serverApiKeyMissing") }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ConfigRow, { label: t("serverAuthMode"), value: status.authMode || t("empty") }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ConfigRow, { label: t("serverVersion"), value: status.version || t("empty") }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ConfigRow, { label: t("serverCheckedAt"), value: formatTime(status.checkedAt) })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "ov-hint", children: t("serverConfigHint") })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint", children: t("serverConfigHint") })
           ]
         }
       ) });
     }
     function Stat({ label, value, text }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "ov-stat", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-statValue ov-ellipsis", children: text !== void 0 ? text : value === null ? "\u2014" : value }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "ov-statLabel", children: label })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-stat", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-statValue ov-ellipsis", children: text !== void 0 ? text : value === null ? "\u2014" : value }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "ov-statLabel", children: label })
       ] });
     }
     function StatusRow({ label, value, state }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "ov-listItem", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "ov-listLabel", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives.StateDot, { state, size: 10 }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listLabelText", children: label })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-listLabel", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.StateDot, { state, size: 10 }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabelText", children: label })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listValue", children: value })
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue", children: value })
       ] });
     }
     function QueueRow({ label, value }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "ov-listItem", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listLabel", children: label }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listValue", children: value === null ? "\u2014" : value })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabel", children: label }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue", children: value === null ? "\u2014" : value })
       ] });
     }
     function ConfigRow({ label, value }) {
-      return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "ov-listItem", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listLabel", children: label }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ov-listValue ov-ellipsis", children: value })
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabel", children: label }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue ov-ellipsis", children: value })
       ] });
     }
     function actionLabel(action, t) {
@@ -3719,13 +3862,15 @@ window.__ModuleLoader__.load({
       return new Date(stamp).toLocaleString();
     }
     function useStyle() {
-      (0, import_react.useEffect)(() => {
+      (0, import_react2.useEffect)(() => {
         const id = "openviking-settings-style";
-        if (document.getElementById(id) !== null) return;
-        const style = document.createElement("style");
-        style.id = id;
-        style.textContent = PAGE_CSS;
-        document.head.appendChild(style);
+        let style = document.getElementById(id);
+        if (style === null) {
+          style = document.createElement("style");
+          style.id = id;
+          document.head.appendChild(style);
+        }
+        if (style.textContent !== PAGE_CSS) style.textContent = PAGE_CSS;
       }, []);
     }
 

@@ -1,7 +1,7 @@
 {
   "name": "@openviking/dsh-openviking-settings",
   "version": "0.2.0",
-  "description": "DSH 插件：在设置页查看 OpenViking 连接、服务健康、记忆与会话计数、任务中心，并一键修复失败任务。需先部署 OpenViking 服务。",
+  "description": "DSH 插件：顶部只读状态、右侧当前会话操作台、左侧全局页、设置页只读配置与诊断，统一 OpenViking 状态、进度与轮询。需先部署 OpenViking 服务。",
   "icon": "./icon.svg",
   "license": "MIT",
   "type": "module",

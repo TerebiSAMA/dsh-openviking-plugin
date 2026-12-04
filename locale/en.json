@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "OpenViking Status",
-    "description": "Adds an OpenViking status page to the DeepSeek Harness Settings dialog: connection, service health, memory and session counts, the background task center with one-click repair for failed tasks, capture settings and a redacted server configuration. Requires a deployed OpenViking service — the page only shows live data after OpenViking is running and configured."
+    "description": "Adds an OpenViking status page to the DeepSeek Harness Settings dialog: a read-only view of the connection, service health, capture configuration and redacted server settings. Session capture actions live in the right-hand session panel; the background task center with one-click repair for failed tasks, the memory flow and OpenViking Studio live on the overview page in the left sidebar. Requires a deployed OpenViking service — the page only shows live data after OpenViking is running and configured."
   }
 }

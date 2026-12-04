@@ -54,6 +54,22 @@ assert.equal(fmt.pickError({ actionError: '  ', pollError: 'b' }), 'b')
 assert.equal(fmt.pickError({ actionError: '   ', pollError: '', lastTaskError: ' ', stateError: '' }), '')
 assert.equal(fmt.pickError({}), '')
 
+// —— 失败根因与处理建议：任务中心失败列表靠这两个函数出文案 ——
+assert.equal(fmt.causeLabel('auth', t), 'taskCauseAuth')
+assert.equal(fmt.causeLabel('budget', t), 'taskCauseBudget')
+assert.equal(fmt.causeLabel('timeout', t), 'taskCauseTimeout')
+assert.equal(fmt.causeLabel('cancelled', t), 'taskCauseCancelled')
+assert.equal(fmt.causeLabel('unknown', t), 'taskCauseUnknown')
+assert.equal(fmt.causeLabel('', t), 'taskCauseNone')
+assert.equal(fmt.causeLabel('weird', t), 'taskCauseNone')
+assert.equal(fmt.causeAdvice('auth', t), 'taskAdviceAuth')
+assert.equal(fmt.causeAdvice('budget', t), 'taskAdviceBudget')
+assert.equal(fmt.causeAdvice('timeout', t), 'taskAdviceTimeout')
+assert.equal(fmt.causeAdvice('cancelled', t), 'taskAdviceCancelled')
+assert.equal(fmt.causeAdvice('unknown', t), 'taskAdviceUnknown')
+assert.equal(fmt.causeAdvice('', t), 'taskAdviceNone')
+assert.equal(fmt.causeAdvice('weird', t), 'taskAdviceNone')
+
 // —— 字典键集合一致性：八种语言的 key 必须与 zh 完全一致，且值非空 ——
 const localesOut = join(mkdtempSync(join(tmpdir(), 'ov-locales-')), 'locales.cjs')
 await build({

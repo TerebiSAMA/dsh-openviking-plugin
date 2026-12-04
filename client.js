@@ -735,6 +735,22 @@ window.__ModuleLoader__.load({
       border-bottom: none;
     }
 
+    /* \u5931\u8D25\u4EFB\u52A1\u884C\uFF1Aov-listItem \u662F\u5355\u884C\u4E24\u7AEF\u5BF9\u9F50\uFF0C\u8FD9\u91CC\u8981\u300C\u7C7B\u578B+\u6839\u56E0\u300D\u4E00\u884C\u3001\u5EFA\u8BAE\u4E0E\u9519\u8BEF\u53E6\u8D77\u3002 */
+    .ov-failedItem {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding: 8px 0;
+    }
+
+    .ov-failedItemHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
     .ov-listLabel {
       display: flex;
       align-items: center;
@@ -2130,6 +2146,38 @@ window.__ModuleLoader__.load({
     }
     function commitFinished(phase) {
       return phase === "done" || phase === "failed" || phase === "cancelled";
+    }
+    function causeLabel(cause, t) {
+      switch (cause) {
+        case "auth":
+          return t("taskCauseAuth");
+        case "budget":
+          return t("taskCauseBudget");
+        case "timeout":
+          return t("taskCauseTimeout");
+        case "cancelled":
+          return t("taskCauseCancelled");
+        case "unknown":
+          return t("taskCauseUnknown");
+        default:
+          return t("taskCauseNone");
+      }
+    }
+    function causeAdvice(cause, t) {
+      switch (cause) {
+        case "auth":
+          return t("taskAdviceAuth");
+        case "budget":
+          return t("taskAdviceBudget");
+        case "timeout":
+          return t("taskAdviceTimeout");
+        case "cancelled":
+          return t("taskAdviceCancelled");
+        case "unknown":
+          return t("taskAdviceUnknown");
+        default:
+          return t("taskAdviceNone");
+      }
     }
     function syncTone(state) {
       if (state === null || state === void 0) return "idle";
@@ -3676,6 +3724,7 @@ window.__ModuleLoader__.load({
       const counts = tasks.counts ?? { total: 0, pending: 0, running: 0, cancelling: 0, completed: 0, failed: 0, cancelled: 0 };
       const running = (counts.pending ?? 0) + (counts.running ?? 0) + (counts.cancelling ?? 0);
       const byType = Object.entries(tasks.byType ?? {}).sort((a, b) => b[1] - a[1]);
+      const failed = tasks.failed ?? [];
       const repairBox = React.useRef(null);
       React.useEffect(() => {
         if (repair === null) return;
@@ -3712,6 +3761,20 @@ window.__ModuleLoader__.load({
             ] }, name)) })
           ] })
         ] }),
+        failed.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", "data-ov-failed-list": true, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("taskFailed") }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "ov-list", children: failed.map((task) => {
+            const advice = causeAdvice(task.cause, t);
+            return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem ov-failedItem", "data-ov-failed-item": true, "data-task-id": task.taskId, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-failedItemHead", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabel ov-ellipsis", title: task.taskId, children: task.type }),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue", children: causeLabel(task.cause, t) })
+              ] }),
+              advice !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint ov-hintFlush", children: advice }) : null,
+              task.error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint ov-hintFlush", children: task.error }) : null
+            ] }, task.taskId);
+          }) })
+        ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel ov-repairBox", children: [
           /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-repairText", children: [
             /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("taskRepairAll") }),

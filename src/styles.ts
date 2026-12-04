@@ -267,6 +267,22 @@ export const PAGE_CSS = `
   border-bottom: none;
 }
 
+/* 失败任务行：ov-listItem 是单行两端对齐，这里要「类型+根因」一行、建议与错误另起。 */
+.ov-failedItem {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 0;
+}
+
+.ov-failedItemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
 .ov-listLabel {
   display: flex;
   align-items: center;

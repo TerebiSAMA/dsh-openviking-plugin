@@ -998,6 +998,47 @@ export const checks = {
     clean.unmount()
   },
 
+  async 'p6 tasks tab lists failed tasks with cause and advice'(env) {
+    await loadPlugin(env)
+    const view = await renderSlotSettled(env, 'main', { sessionId: 'demo-0001' })
+    const page = requireElement(view.container, '[data-ov-panel="global"]', 'p6 global panel')
+    click(env, requireElement(page, '[data-tab="tasks"]', 'p6 tasks tab'))
+    await flush(env)
+    const list = requireElement(page, '[data-ov-failed-list]', 'p6 failed task list')
+    const items = Array.from(list.querySelectorAll('[data-ov-failed-item]'))
+    assert.deepEqual(
+      items.map((node) => node.getAttribute('data-task-id')),
+      ['demo-task-0003', 'demo-task-0004'],
+      'p6 failed list must render every failed task in order',
+    )
+    const first = textOf(items[0])
+    assert.ok(first.includes('session_commit'), `p6 failed item must show the task type, got: ${first}`)
+    assert.ok(first.includes('抽取输出超限'), `p6 failed item must show the cause label, got: ${first}`)
+    assert.ok(first.includes('提高服务端 vlm.max_tokens'), `p6 failed item must show the advice, got: ${first}`)
+    assert.ok(first.includes('Response was cut off by the output-token budget'), `p6 failed item must show the error, got: ${first}`)
+    const second = textOf(items[1])
+    assert.ok(second.includes('content_write'), `p6 failed item must show the task type, got: ${second}`)
+    assert.ok(second.includes('执行超时'), `p6 failed item must show the cause label, got: ${second}`)
+    assert.ok(second.includes('提高服务端 vlm.timeout'), `p6 failed item must show the advice, got: ${second}`)
+    assert.ok(second.includes('embedding service unavailable'), `p6 failed item must show the error, got: ${second}`)
+    view.unmount()
+  },
+
+  async 'p6 tasks tab hides the failed list when nothing failed'(env) {
+    env.fixtures.status = makeStatus({ tasks: { counts: { failed: 0, unresolved: 0 }, failed: [] } })
+    await loadPlugin(env)
+    const view = await renderSlotSettled(env, 'main', { sessionId: 'demo-0001' })
+    const page = requireElement(view.container, '[data-ov-panel="global"]', 'p6 global panel')
+    click(env, requireElement(page, '[data-tab="tasks"]', 'p6 tasks tab'))
+    await flush(env)
+    assert.equal(
+      page.querySelector('[data-ov-failed-list]'),
+      null,
+      'p6 zero failures must render no failed list',
+    )
+    view.unmount()
+  },
+
   async 'p9 three surfaces share one session status request'(env) {
     env.fixtures.session = structuredClone(sessionFixture)
     await loadPlugin(env)

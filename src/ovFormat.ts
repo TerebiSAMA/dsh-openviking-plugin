@@ -41,6 +41,24 @@ export function causeLabel(cause: string, t: OvTranslate): string {
   }
 }
 
+/** 失败根因对应的处理建议文案键。 */
+export function causeAdvice(cause: string, t: OvTranslate): string {
+  switch (cause) {
+    case 'auth':
+      return t('taskAdviceAuth')
+    case 'budget':
+      return t('taskAdviceBudget')
+    case 'timeout':
+      return t('taskAdviceTimeout')
+    case 'cancelled':
+      return t('taskAdviceCancelled')
+    case 'unknown':
+      return t('taskAdviceUnknown')
+    default:
+      return t('taskAdviceNone')
+  }
+}
+
 /** 把会话状态归成一个色调。 */
 export function syncTone(state: OvSyncState | null): OvSyncTone {
   // 还没拿到任何状态时按「空闲」处理：拿不到状态不等于同步失败了。

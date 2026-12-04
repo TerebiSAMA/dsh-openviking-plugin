@@ -30,6 +30,8 @@ import type {
 } from './ovTypes.ts'
 import {
   FLOW_STEP_ORDER,
+  causeAdvice,
+  causeLabel,
   flowStepOf,
   pickError,
   stageText,
@@ -1292,6 +1294,7 @@ function Tasks({
   const counts = tasks.counts ?? { total: 0, pending: 0, running: 0, cancelling: 0, completed: 0, failed: 0, cancelled: 0 }
   const running = (counts.pending ?? 0) + (counts.running ?? 0) + (counts.cancelling ?? 0)
   const byType = Object.entries(tasks.byType ?? {}).sort((a, b) => b[1] - a[1])
+  const failed = tasks.failed ?? []
   const repairBox = React.useRef<HTMLDivElement | null>(null)
 
   React.useEffect(() => {
@@ -1342,6 +1345,29 @@ function Tasks({
           )}
         </section>
       </div>
+
+      {failed.length > 0 ? (
+        <section className="ov-panel" data-ov-failed-list>
+          <h3 className="ov-panelTitle">{t('taskFailed')}</h3>
+          <ul className="ov-list">
+            {failed.map((task) => {
+              const advice = causeAdvice(task.cause, t)
+              return (
+                <li key={task.taskId} className="ov-listItem ov-failedItem" data-ov-failed-item data-task-id={task.taskId}>
+                  <div className="ov-failedItemHead">
+                    <span className="ov-listLabel ov-ellipsis" title={task.taskId}>
+                      {task.type}
+                    </span>
+                    <span className="ov-listValue">{causeLabel(task.cause, t)}</span>
+                  </div>
+                  {advice !== '' ? <p className="ov-hint ov-hintFlush">{advice}</p> : null}
+                  {task.error !== '' ? <p className="ov-hint ov-hintFlush">{task.error}</p> : null}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="ov-panel ov-repairBox">
         <div className="ov-repairText">

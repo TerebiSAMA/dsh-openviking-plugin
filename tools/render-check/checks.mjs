@@ -261,13 +261,13 @@ export const checks = {
     assert.ok(navCountEntry && navCountEntry.id === 'openviking', 'nav count slot registered')
     const count = await renderComponentSettled(env, navCountEntry.component, { wide: true }, 50)
     const navCount = count.container.querySelector('.ovnav-count')
-    assert.ok(navCount !== null, 'nav count shows failed tasks')
+    assert.ok(navCount !== null, 'nav count shows unresolved failures')
     assert.equal(
       navCount?.textContent,
-      String(env.fixtures.status.tasks.counts.failed),
-      'nav count equals global failed tasks',
+      String(env.fixtures.status.tasks.counts.unresolved),
+      'nav count equals unresolved failures, not recorded history',
     )
-    assert.ok(navCount?.getAttribute('title')?.includes('全局失败'), 'nav count title explains failed tasks')
+    assert.ok(navCount?.getAttribute('title')?.includes('待处理的失败任务'), 'nav count title explains unresolved failures')
 
     const collapsed = await renderComponentSettled(env, navCountEntry.component, { wide: false }, 50)
     assert.equal(collapsed.container.querySelector('.ovnav-count'), null, 'nav count hidden when collapsed')
@@ -298,12 +298,12 @@ export const checks = {
     assert.equal(kpiCards.length, 5, 'global KPI has five metrics')
     assert.equal(
       kpiCards.map((node) => node.getAttribute('data-key')).join('|'),
-      'sessions|pending|running|memories|failed',
+      'sessions|pending|running|memories|unresolved',
       'global KPI metric keys',
     )
     assert.equal(
       kpiCards.map((node) => node.querySelector('.ov-kpiLabel')?.textContent).join(' | '),
-      '会话总数 | 待处理 | 处理中 | 记忆条目 | 失败任务',
+      '会话总数 | 待处理 | 处理中 | 记忆条目 | 待处理失败',
       'global KPI metric labels',
     )
     assert.equal(
@@ -313,7 +313,7 @@ export const checks = {
         env.fixtures.status.queue.pending,
         env.fixtures.status.queue.inProgress,
         env.fixtures.status.memories.total,
-        env.fixtures.status.tasks.counts.failed,
+        env.fixtures.status.tasks.counts.unresolved,
       ].join('|'),
       'global KPI metric values',
     )
@@ -991,7 +991,7 @@ export const checks = {
   },
 
   async 'p6 trailing shows global failed not queue'(env) {
-    env.fixtures.status = makeStatus({ queue: { pending: 2, inProgress: 1 }, tasks: { counts: { failed: 4 } } })
+    env.fixtures.status = makeStatus({ queue: { pending: 2, inProgress: 1 }, tasks: { counts: { failed: 4, unresolved: 4 } } })
     await loadPlugin(env)
     const view = renderSlot(env, 'sidebar.panellist.trailing', { wide: true })
     await flush(env)
@@ -999,15 +999,29 @@ export const checks = {
     assert.ok(count, 'p6 trailing count missing')
     assert.equal(textOf(count), '4', 'p6 trailing must show failed task count, not queue')
     const title = count.getAttribute('title') ?? ''
-    assert.ok(title.includes('全局失败'), `p6 title must be real zh text, got: ${title}`)
+    assert.ok(title.includes('待处理的失败任务'), `p6 title must be real zh text, got: ${title}`)
     view.unmount()
 
     // failed=0 时行尾计数必须消失，不能显示 0，也不能退化成队列数字。
-    env.fixtures.status = makeStatus({ queue: { pending: 2, inProgress: 1 }, tasks: { counts: { failed: 0 } } })
+    env.fixtures.status = makeStatus({ queue: { pending: 2, inProgress: 1 }, tasks: { counts: { failed: 0, unresolved: 0 } } })
     const clean = renderSlot(env, 'sidebar.panellist.trailing', { wide: true })
     await flush(env)
     assert.equal(clean.container.querySelector('.ovnav-count'), null, 'p6 zero failures must render no trailing count')
     clean.unmount()
+
+    // 只有历史失败记录、没有待处理失败时，不能显示告警数字。
+    env.fixtures.status = makeStatus({ tasks: { counts: { failed: 30, unresolved: 0 } } })
+    const historyOnly = renderSlot(env, 'sidebar.panellist.trailing', { wide: true })
+    await flush(env)
+    assert.equal(historyOnly.container.querySelector('.ovnav-count'), null, 'p6 recorded failures alone must not show a badge')
+    historyOnly.unmount()
+
+    // 有 30 条历史记录但只剩 2 条待处理，数字必须是 2。
+    env.fixtures.status = makeStatus({ tasks: { counts: { failed: 30, unresolved: 2 } } })
+    const actionable = renderSlot(env, 'sidebar.panellist.trailing', { wide: true })
+    await flush(env)
+    assert.equal(textOf(actionable.container.querySelector('.ovnav-count')), '2', 'p6 badge counts only unresolved failures')
+    actionable.unmount()
   },
 
   async 'p6 tasks tab lists failed tasks with cause and advice'(env) {
@@ -1020,7 +1034,7 @@ export const checks = {
     const items = Array.from(list.querySelectorAll('[data-ov-failed-item]'))
     assert.deepEqual(
       items.map((node) => node.getAttribute('data-task-id')),
-      ['demo-task-0003', 'demo-task-0004'],
+      ['demo-task-0003', 'demo-task-0004', 'demo-task-0005'],
       'p6 failed list must render every failed task in order',
     )
     const first = textOf(items[0])
@@ -1033,6 +1047,27 @@ export const checks = {
     assert.ok(second.includes('执行超时'), `p6 failed item must show the cause label, got: ${second}`)
     assert.ok(second.includes('提高服务端 vlm.timeout'), `p6 failed item must show the advice, got: ${second}`)
     assert.ok(second.includes('embedding service unavailable'), `p6 failed item must show the error, got: ${second}`)
+    const third = textOf(items[2])
+    assert.ok(third.includes('已覆盖'), `p6 recorded failure must show it is already covered, got: ${third}`)
+    assert.ok(!third.includes('历史配额失败') && !third.includes('historical quota failure'), 'p6 covered history must not repeat the old error')
+    assert.ok(!third.includes('提高服务端'), 'p6 covered history must not show repair advice')
+    const repairButton = requireElement(page, '.ov-repairBox button', 'p6 repair button')
+    assert.equal(repairButton.disabled, false, 'p6 actionable failures keep repair enabled')
+    view.unmount()
+  },
+
+  async 'p6 recorded failures alone do not arm repair or look actionable'(env) {
+    env.fixtures.status = makeStatus({ tasks: { counts: { failed: 3, unresolved: 0 } } })
+    await loadPlugin(env)
+    const view = await renderSlotSettled(env, 'main', { sessionId: 'demo-0001' })
+    const page = requireElement(view.container, '[data-ov-panel="global"]', 'p6 global panel')
+    click(env, requireElement(page, '[data-tab="tasks"]', 'p6 tasks tab'))
+    await flush(env)
+    const text = textOf(page)
+    assert.ok(text.includes('历史失败记录'), 'p6 task detail labels raw failures as history')
+    assert.ok(text.includes('待处理失败'), 'p6 task detail labels actionable failures separately')
+    const repairButton = requireElement(page, '.ov-repairBox button', 'p6 repair button')
+    assert.equal(repairButton.disabled, true, 'p6 historical records alone must not enable repair')
     view.unmount()
   },
 

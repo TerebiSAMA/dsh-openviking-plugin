@@ -33,7 +33,7 @@ window.__ModuleLoader__.load({
     ));
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-    // ../src/client.tsx
+    // src/client.tsx
     var client_exports = {};
     __export(client_exports, {
       apply: () => apply,
@@ -44,7 +44,7 @@ window.__ModuleLoader__.load({
     var import_react2 = require("react");
     var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 
-    // ../src/locales.ts
+    // src/locales.ts
     var en = {
       nav: "OpenViking",
       title: "OpenViking status",
@@ -118,14 +118,14 @@ window.__ModuleLoader__.load({
       sidePanelDesc: "Sync status of this conversation, plus memory, tasks and service health.",
       navOverview: "OpenViking overview",
       navOverviewDesc: "Pending queue and sync progress at a glance.",
-      navFailedDesc: "Failed tasks across conversations.",
+      navFailedDesc: "Failures still unresolved across conversations.",
       globalTitle: "OpenViking overview",
       globalDesc: "Queue and memory across conversations; the current conversation stays in view while details move to the side panel.",
       globalSessions: "Conversations",
       globalPending: "Pending",
       globalRunning: "Running",
       globalMemories: "Memories",
-      globalFailed: "Failed tasks",
+      globalFailed: "Unresolved failures",
       openRightPanel: "Open side panel",
       currentStep: "Current step",
       stepIdle: "Idle",
@@ -202,15 +202,15 @@ window.__ModuleLoader__.load({
       taskPending: "Pending",
       taskRunning: "Running",
       taskCompleted: "Completed",
-      taskFailed: "Failed",
-      taskUnresolved: "Unresolved",
-      taskUnresolvedHint: "Failed is the recorded total; unresolved still needs a repair or a manual fix.",
+      taskFailed: "Recorded failures",
+      taskUnresolved: "Unresolved failures",
+      taskUnresolvedHint: "Recorded failures include history that may already be recovered; unresolved failures still need repair or manual action.",
       taskCancelled: "Cancelled",
       taskLatest: "Latest activity",
       taskByStatus: "By status",
       taskByType: "By type",
       taskRecent: "Recent tasks",
-      taskFailedTitle: "Failed tasks",
+      taskFailedTitle: "Recorded failures",
       taskNoFailed: "No failed tasks",
       taskNoTasks: "No background tasks yet",
       taskRetry: "Retry",
@@ -327,14 +327,14 @@ window.__ModuleLoader__.load({
       sidePanelDesc: "\u5F53\u524D\u5BF9\u8BDD\u7684\u540C\u6B65\u72B6\u6001\uFF0C\u4EE5\u53CA\u8BB0\u5FC6\u3001\u4EFB\u52A1\u548C\u670D\u52A1\u5065\u5EB7\u3002",
       navOverview: "OpenViking \u4F1A\u8BDD\u6982\u89C8",
       navOverviewDesc: "\u4E00\u773C\u770B\u5230\u5F85\u5904\u7406\u961F\u5217\u548C\u540C\u6B65\u8FDB\u5EA6\u3002",
-      navFailedDesc: "\u5168\u5C40\u5931\u8D25\u4EFB\u52A1",
+      navFailedDesc: "\u8DE8\u4F1A\u8BDD\u4ECD\u5F85\u5904\u7406\u7684\u5931\u8D25\u4EFB\u52A1",
       globalTitle: "OpenViking \u603B\u89C8",
       globalDesc: "\u8DE8\u4F1A\u8BDD\u770B\u961F\u5217\u4E0E\u8BB0\u5FC6\u603B\u91CF\uFF1B\u5F53\u524D\u4F1A\u8BDD\u4FDD\u6301\u53EF\u89C1\uFF0C\u63D0\u4EA4\u7EC6\u8282\u4EA4\u7ED9\u53F3\u4FA7\u680F\u3002",
       globalSessions: "\u4F1A\u8BDD\u603B\u6570",
       globalPending: "\u5F85\u5904\u7406",
       globalRunning: "\u5904\u7406\u4E2D",
       globalMemories: "\u8BB0\u5FC6\u6761\u76EE",
-      globalFailed: "\u5931\u8D25\u4EFB\u52A1",
+      globalFailed: "\u5F85\u5904\u7406\u5931\u8D25",
       openRightPanel: "\u6253\u5F00\u53F3\u4FA7\u680F",
       currentStep: "\u5F53\u524D\u6B65\u9AA4",
       stepIdle: "\u7A7A\u95F2",
@@ -411,15 +411,15 @@ window.__ModuleLoader__.load({
       taskPending: "\u7B49\u5F85\u4E2D",
       taskRunning: "\u6267\u884C\u4E2D",
       taskCompleted: "\u5DF2\u5B8C\u6210",
-      taskFailed: "\u5931\u8D25",
-      taskUnresolved: "\u5F85\u5904\u7406",
-      taskUnresolvedHint: "\u5931\u8D25\u4E3A\u7D2F\u8BA1\u8BB0\u5F55\u6570\uFF1B\u5F85\u5904\u7406\u662F\u4ECD\u9700\u4FEE\u590D\u6216\u624B\u52A8\u5904\u7406\u7684\u5931\u8D25\u4EFB\u52A1\u3002",
+      taskFailed: "\u5386\u53F2\u5931\u8D25\u8BB0\u5F55",
+      taskUnresolved: "\u5F85\u5904\u7406\u5931\u8D25",
+      taskUnresolvedHint: "\u5386\u53F2\u5931\u8D25\u8BB0\u5F55\u5305\u542B\u53EF\u80FD\u5DF2\u91CD\u8BD5\u6062\u590D\u7684\u4EFB\u52A1\uFF1B\u5F85\u5904\u7406\u5931\u8D25\u4ECD\u9700\u4FEE\u590D\u6216\u624B\u52A8\u5904\u7406\u3002",
       taskCancelled: "\u5DF2\u53D6\u6D88",
       taskLatest: "\u6700\u8FD1\u6D3B\u52A8",
       taskByStatus: "\u6309\u72B6\u6001",
       taskByType: "\u6309\u7C7B\u578B",
       taskRecent: "\u6700\u8FD1\u4EFB\u52A1",
-      taskFailedTitle: "\u5931\u8D25\u4EFB\u52A1",
+      taskFailedTitle: "\u5386\u53F2\u5931\u8D25\u8BB0\u5F55",
       taskNoFailed: "\u6CA1\u6709\u5931\u8D25\u4EFB\u52A1",
       taskNoTasks: "\u6682\u65E0\u540E\u53F0\u4EFB\u52A1",
       taskRetry: "\u91CD\u8DD1",
@@ -470,7 +470,7 @@ window.__ModuleLoader__.load({
     var ru = en;
     var pt = en;
 
-    // ../src/styles.ts
+    // src/styles.ts
     var PAGE_CSS = `
     .ov-page {
       display: flex;
@@ -2135,7 +2135,7 @@ window.__ModuleLoader__.load({
     }
     `;
 
-    // ../src/ovFormat.ts
+    // src/ovFormat.ts
     function commitPhase(status) {
       const value = String(status ?? "").toLowerCase();
       if (value === "completed" || value === "succeeded" || value === "success") return "done";
@@ -2208,6 +2208,22 @@ window.__ModuleLoader__.load({
       }
       return "";
     }
+    function unresolvedFailureCount(counts) {
+      const raw = counts?.unresolved;
+      if (raw !== void 0 && raw !== null && Number.isFinite(Number(raw))) return Math.max(0, Number(raw));
+      const failed = Number(counts?.failed ?? 0);
+      return Number.isFinite(failed) ? Math.max(0, failed) : 0;
+    }
+    function taskDispositionLabel(disposition, t) {
+      switch (disposition) {
+        case "covered":
+          return t("taskCovered");
+        case "empty":
+          return t("taskNoPending");
+        default:
+          return t("taskUnresolved");
+      }
+    }
     function flowStepOf(stage) {
       const key = String(stage ?? "").trim().toLowerCase();
       if (key === "extracting" || key === "extract" || key === "llm") return "extract";
@@ -2228,7 +2244,7 @@ window.__ModuleLoader__.load({
       return key;
     }
 
-    // ../src/progress.tsx
+    // src/progress.tsx
     var import_jsx_runtime = require("react/jsx-runtime");
     var FLOW_STEP_LABELS = {
       extract: "flowStepExtract",
@@ -2293,7 +2309,7 @@ window.__ModuleLoader__.load({
       return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { "data-ov-status-dot": tone, "aria-hidden": "true", className: pulse ? "ov-statusDot ov-statusDotPulse" : "ov-statusDot" });
     }
 
-    // ../src/ovStore.ts
+    // src/ovStore.ts
     var import_react = require("react");
     var EMPTY = Object.freeze({ status: null, error: "", loading: false, updatedAt: 0, revision: 0 });
     var EMPTY_SESSION = Object.freeze({
@@ -2832,7 +2848,7 @@ window.__ModuleLoader__.load({
       return (0, import_react.useSyncExternalStore)(subscribeToSession, getSnapshot, getSnapshot);
     }
 
-    // ../src/client.tsx
+    // src/client.tsx
     var import_jsx_runtime2 = require("react/jsx-runtime");
     var NS = "settings.openviking";
     var inject = ["slots", "locale", "connection", "uiSession", "sidebarRightTabs", "sidebarRight", "layout"];
@@ -3204,9 +3220,9 @@ window.__ModuleLoader__.load({
     }
     function OpenVikingNavCount({ t, wide = false }) {
       const snapshot = useOvStore(wide === true);
-      const failed = Number(snapshot.status?.tasks?.counts?.failed ?? 0);
-      if (wide !== true || failed <= 0) return null;
-      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ovnav-count ovnav-countError", title: t("navFailedDesc"), children: failed > 99 ? "99+" : String(failed) });
+      const unresolved = unresolvedFailureCount(snapshot.status?.tasks?.counts);
+      if (wide !== true || unresolved <= 0) return null;
+      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ovnav-count ovnav-countError", title: t("navFailedDesc"), children: unresolved > 99 ? "99+" : String(unresolved) });
     }
     function GlobalPage({
       ctx,
@@ -3234,7 +3250,7 @@ window.__ModuleLoader__.load({
         { key: "pending", label: t("globalPending"), value: status?.queue?.pending ?? null },
         { key: "running", label: t("globalRunning"), value: status?.queue?.inProgress ?? null },
         { key: "memories", label: t("globalMemories"), value: status?.memories?.total ?? null },
-        { key: "failed", label: t("globalFailed"), value: status?.tasks?.counts?.failed ?? null }
+        { key: "unresolved", label: t("globalFailed"), value: status ? unresolvedFailureCount(status.tasks?.counts) : null }
       ];
       (0, import_react2.useEffect)(() => {
         return ctx.locale.subscribe(() => setLocaleRevision((value) => value + 1));
@@ -3707,6 +3723,7 @@ window.__ModuleLoader__.load({
       }
       const counts = tasks.counts ?? { total: 0, pending: 0, running: 0, cancelling: 0, completed: 0, failed: 0, cancelled: 0 };
       const running = (counts.pending ?? 0) + (counts.running ?? 0) + (counts.cancelling ?? 0);
+      const unresolved = unresolvedFailureCount(counts);
       const byType = Object.entries(tasks.byType ?? {}).sort((a, b) => b[1] - a[1]);
       const failed = tasks.failed ?? [];
       const repairBox = React.useRef(null);
@@ -3731,8 +3748,8 @@ window.__ModuleLoader__.load({
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskPending"), value: counts.pending ?? 0, state: "warning" }),
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskRunning"), value: counts.running ?? 0, state: "warning" }),
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskCompleted"), value: counts.completed ?? 0, state: "done" }),
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskFailed"), value: counts.failed ?? 0, state: counts.failed ? "error" : "idle" }),
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskUnresolved"), value: counts.unresolved ?? 0, state: counts.unresolved ? "warning" : "done" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskFailed"), value: counts.failed ?? 0, state: "idle" }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskUnresolved"), value: unresolved, state: unresolved ? "warning" : "done" }),
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(StatusRow, { label: t("taskCancelled"), value: (counts.cancelled ?? 0) + (counts.cancelling ?? 0), state: "idle" })
             ] }),
             counts.failed ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint", children: t("taskUnresolvedHint") }) : null
@@ -3748,15 +3765,31 @@ window.__ModuleLoader__.load({
         failed.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel", "data-ov-failed-list": true, children: [
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "ov-panelTitle", children: t("taskFailed") }),
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "ov-list", children: failed.map((task) => {
+            const disposition = task.disposition || "open";
+            const resolved = disposition === "covered" || disposition === "empty";
             const advice = causeAdvice(task.cause, t);
-            return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "ov-listItem ov-failedItem", "data-ov-failed-item": true, "data-task-id": task.taskId, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-failedItemHead", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabel ov-ellipsis", title: task.taskId, children: task.type }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listValue", children: causeLabel(task.cause, t) })
-              ] }),
-              advice !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint ov-hintFlush", children: advice }) : null,
-              task.error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint ov-hintFlush", children: task.error }) : null
-            ] }, task.taskId);
+            return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+              "li",
+              {
+                className: "ov-listItem ov-failedItem",
+                "data-ov-failed-item": true,
+                "data-task-id": task.taskId,
+                "data-disposition": disposition,
+                title: resolved && task.error !== "" ? task.error : void 0,
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "ov-failedItemHead", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "ov-listLabel ov-ellipsis", title: task.taskId, children: task.type }),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-listValue", children: [
+                      taskDispositionLabel(disposition, t),
+                      resolved ? "" : ` \xB7 ${causeLabel(task.cause, t)}`
+                    ] })
+                  ] }),
+                  !resolved && advice !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint ov-hintFlush", children: advice }) : null,
+                  !resolved && task.error !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "ov-hint ov-hintFlush", children: task.error }) : null
+                ]
+              },
+              task.taskId
+            );
           }) })
         ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "ov-panel ov-repairBox", children: [
@@ -3768,9 +3801,9 @@ window.__ModuleLoader__.load({
             repair !== null && repair.ok !== false ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Pill, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "ov-badgeText", children: [
               t("taskUnresolved"),
               " ",
-              counts.unresolved ?? 0
+              unresolved
             ] }) }) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "outline", onClick: () => onRepair([]), disabled: repairing || (counts.failed ?? 0) === 0, children: repairing ? t("taskRepairing") : t("taskRepairStart") })
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives.Button, { size: "sm", variant: "outline", onClick: () => onRepair([]), disabled: repairing || unresolved === 0, children: repairing ? t("taskRepairing") : t("taskRepairStart") })
           ] })
         ] }),
         repair !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { ref: repairBox, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(RepairResult, { repair, t, onDismiss: onDismissRepair }) }) : null

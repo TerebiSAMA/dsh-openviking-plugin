@@ -1,6 +1,6 @@
 {
   "name": "@openviking/dsh-openviking-settings",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "DSH 插件：顶部只读状态、右侧当前会话操作台、左侧全局页、设置页只读配置与诊断，统一 OpenViking 状态、进度与轮询。需先部署 OpenViking 服务。",
   "icon": "./icon.svg",
   "license": "MIT",

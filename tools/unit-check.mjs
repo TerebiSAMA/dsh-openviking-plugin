@@ -54,6 +54,19 @@ assert.equal(fmt.pickError({ actionError: '  ', pollError: 'b' }), 'b')
 assert.equal(fmt.pickError({ actionError: '   ', pollError: '', lastTaskError: ' ', stateError: '' }), '')
 assert.equal(fmt.pickError({}), '')
 
+// —— 界面告警只数仍待处理的失败；历史原始失败记录不能把徽标/KPI 重新点亮 ——
+assert.equal(fmt.unresolvedFailureCount({ failed: 30, unresolved: 0 }), 0)
+assert.equal(fmt.unresolvedFailureCount({ failed: 30, unresolved: 2 }), 2)
+assert.equal(fmt.unresolvedFailureCount({ failed: 4 }), 4)
+assert.equal(fmt.unresolvedFailureCount({ failed: 4, unresolved: null }), 4)
+assert.equal(fmt.unresolvedFailureCount({ failed: -1, unresolved: -3 }), 0)
+assert.equal(fmt.unresolvedFailureCount(null), 0)
+assert.equal(fmt.taskDispositionLabel('covered', t), 'taskCovered')
+assert.equal(fmt.taskDispositionLabel('empty', t), 'taskNoPending')
+assert.equal(fmt.taskDispositionLabel('open', t), 'taskUnresolved')
+assert.equal(fmt.taskDispositionLabel('unsupported', t), 'taskUnresolved')
+assert.equal(fmt.taskDispositionLabel('', t), 'taskUnresolved')
+
 // —— 失败根因与处理建议：任务中心失败列表靠这两个函数出文案 ——
 assert.equal(fmt.causeLabel('auth', t), 'taskCauseAuth')
 assert.equal(fmt.causeLabel('budget', t), 'taskCauseBudget')

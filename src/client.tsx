@@ -37,6 +37,8 @@ import {
   stageText,
   syncLabel,
   syncTone,
+  taskDispositionLabel,
+  unresolvedFailureCount,
 } from './ovFormat.ts'
 import { OvMeter, OvStageTrail, OvStatusDot } from './progress.tsx'
 import { ovStore, useOvStore, useSessionSync, type SessionSnapshot } from './ovStore.ts'
@@ -562,19 +564,19 @@ function OpenVikingNavIcon({
 }
 
 /**
- * 左侧栏「OpenViking 会话概览」行尾失败数：官方 `sidebar.panellist.trailing` 插槽。
- * 数字取全局任务中心的失败任务数（跨会话），为 0 时不显示；收起态（窄栏）不显示，避免压图标。
+ * 左侧栏「OpenViking 会话概览」行尾待处理数：官方 `sidebar.panellist.trailing` 插槽。
+ * 只统计跨会话仍待处理的失败，已恢复的历史失败记录不告警；为 0 时不显示，收起态（窄栏）不显示。
  * @param props - 翻译函数与是否展开。
  * @returns 计数节点或空。
  */
 function OpenVikingNavCount({ t, wide = false }: { t: OvTranslate; wide?: boolean }): React.ReactNode {
   // 只订阅全局 status 快照，和左页/顶栏共用同一个 store 定时器，不再自起轮询。
   const snapshot = useOvStore(wide === true)
-  const failed = Number(snapshot.status?.tasks?.counts?.failed ?? 0)
-  if (wide !== true || failed <= 0) return null
+  const unresolved = unresolvedFailureCount(snapshot.status?.tasks?.counts)
+  if (wide !== true || unresolved <= 0) return null
   return (
     <span className="ovnav-count ovnav-countError" title={t('navFailedDesc')}>
-      {failed > 99 ? '99+' : String(failed)}
+      {unresolved > 99 ? '99+' : String(unresolved)}
     </span>
   )
 }
@@ -620,7 +622,7 @@ function GlobalPage({
     { key: 'pending', label: t('globalPending'), value: status?.queue?.pending ?? null },
     { key: 'running', label: t('globalRunning'), value: status?.queue?.inProgress ?? null },
     { key: 'memories', label: t('globalMemories'), value: status?.memories?.total ?? null },
-    { key: 'failed', label: t('globalFailed'), value: status?.tasks?.counts?.failed ?? null },
+    { key: 'unresolved', label: t('globalFailed'), value: status ? unresolvedFailureCount(status.tasks?.counts) : null },
   ]
 
   useEffect(() => {
@@ -1288,6 +1290,7 @@ function Tasks({
 
   const counts = tasks.counts ?? { total: 0, pending: 0, running: 0, cancelling: 0, completed: 0, failed: 0, cancelled: 0 }
   const running = (counts.pending ?? 0) + (counts.running ?? 0) + (counts.cancelling ?? 0)
+  const unresolved = unresolvedFailureCount(counts)
   const byType = Object.entries(tasks.byType ?? {}).sort((a, b) => b[1] - a[1])
   const failed = tasks.failed ?? []
   const repairBox = React.useRef<HTMLDivElement | null>(null)
@@ -1317,8 +1320,8 @@ function Tasks({
             <StatusRow label={t('taskPending')} value={counts.pending ?? 0} state="warning" />
             <StatusRow label={t('taskRunning')} value={counts.running ?? 0} state="warning" />
             <StatusRow label={t('taskCompleted')} value={counts.completed ?? 0} state="done" />
-            <StatusRow label={t('taskFailed')} value={counts.failed ?? 0} state={counts.failed ? 'error' : 'idle'} />
-            <StatusRow label={t('taskUnresolved')} value={counts.unresolved ?? 0} state={counts.unresolved ? 'warning' : 'done'} />
+            <StatusRow label={t('taskFailed')} value={counts.failed ?? 0} state="idle" />
+            <StatusRow label={t('taskUnresolved')} value={unresolved} state={unresolved ? 'warning' : 'done'} />
             <StatusRow label={t('taskCancelled')} value={(counts.cancelled ?? 0) + (counts.cancelling ?? 0)} state="idle" />
           </ul>
           {counts.failed ? <p className="ov-hint">{t('taskUnresolvedHint')}</p> : null}
@@ -1346,17 +1349,29 @@ function Tasks({
           <h3 className="ov-panelTitle">{t('taskFailed')}</h3>
           <ul className="ov-list">
             {failed.map((task) => {
+              const disposition = task.disposition || 'open'
+              const resolved = disposition === 'covered' || disposition === 'empty'
               const advice = causeAdvice(task.cause, t)
               return (
-                <li key={task.taskId} className="ov-listItem ov-failedItem" data-ov-failed-item data-task-id={task.taskId}>
+                <li
+                  key={task.taskId}
+                  className="ov-listItem ov-failedItem"
+                  data-ov-failed-item
+                  data-task-id={task.taskId}
+                  data-disposition={disposition}
+                  title={resolved && task.error !== '' ? task.error : undefined}
+                >
                   <div className="ov-failedItemHead">
                     <span className="ov-listLabel ov-ellipsis" title={task.taskId}>
                       {task.type}
                     </span>
-                    <span className="ov-listValue">{causeLabel(task.cause, t)}</span>
+                    <span className="ov-listValue">
+                      {taskDispositionLabel(disposition, t)}
+                      {resolved ? '' : ` · ${causeLabel(task.cause, t)}`}
+                    </span>
                   </div>
-                  {advice !== '' ? <p className="ov-hint ov-hintFlush">{advice}</p> : null}
-                  {task.error !== '' ? <p className="ov-hint ov-hintFlush">{task.error}</p> : null}
+                  {!resolved && advice !== '' ? <p className="ov-hint ov-hintFlush">{advice}</p> : null}
+                  {!resolved && task.error !== '' ? <p className="ov-hint ov-hintFlush">{task.error}</p> : null}
                 </li>
               )
             })}
@@ -1373,11 +1388,11 @@ function Tasks({
           {repair !== null && repair.ok !== false ? (
             <Pill>
               <span className="ov-badgeText">
-                {t('taskUnresolved')} {counts.unresolved ?? 0}
+                {t('taskUnresolved')} {unresolved}
               </span>
             </Pill>
           ) : null}
-          <Button size="sm" variant="outline" onClick={() => onRepair([])} disabled={repairing || (counts.failed ?? 0) === 0}>
+          <Button size="sm" variant="outline" onClick={() => onRepair([])} disabled={repairing || unresolved === 0}>
             {repairing ? t('taskRepairing') : t('taskRepairStart')}
           </Button>
         </div>

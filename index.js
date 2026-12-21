@@ -88,7 +88,7 @@ const BUSY_RETRY_INTERVAL_MS = 3_000
 const TASK_WAIT_LIMIT_MS = 25_000
 
 /** 状态页拉取的任务条数上限（OpenViking 单次上限为 200）。 */
-const TASK_LIMIT = 100
+const TASK_LIMIT = 200
 
 /** 状态页里列出的最近任务条数。 */
 const RECENT_LIMIT = 12
@@ -98,9 +98,6 @@ const FAILED_LIMIT = 20
 
 /** 一键修复单次最多处理的任务数。 */
 const REPAIR_LIMIT = 20
-
-/** 状态页里逐个判定处置方式的任务数上限（每个失败任务要额外读一次会话）。 */
-const DISPOSITION_LIMIT = 30
 
 /** 判定处置方式时的并发上限。 */
 const DISPOSITION_CONCURRENCY = 6
@@ -1114,7 +1111,7 @@ async function collectStatus() {
  * @param apiKey - API Key。
  * @returns 任务摘要。
  */
-async function collectTasks(baseUrl, apiKey) {
+export async function collectTasks(baseUrl, apiKey) {
   const result = await probe(baseUrl, `/api/v1/tasks?limit=${TASK_LIMIT}`, apiKey)
   if (!result.ok) {
     return {
@@ -1142,7 +1139,7 @@ async function collectTasks(baseUrl, apiKey) {
   // 失败任务逐个判定处置方式：已覆盖 / 无待提交 / 可重跑 / 不支持。
   // 状态页只读，不会触发任何重跑。
   const failedItems = items.filter((item) => item.status === 'failed')
-  await mapLimit(failedItems.slice(0, DISPOSITION_LIMIT), DISPOSITION_CONCURRENCY, async (item) => {
+  await mapLimit(failedItems, DISPOSITION_CONCURRENCY, async (item) => {
     const info = await inspectTask(baseUrl, apiKey, item)
     item.disposition = info.disposition
   })

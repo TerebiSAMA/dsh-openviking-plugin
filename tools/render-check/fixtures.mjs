@@ -45,7 +45,7 @@ export const status = {
   tasks: {
     error: '',
     limit: 100,
-    counts: { total: 6, pending: 0, running: 1, cancelling: 0, completed: 2, failed: 2, cancelled: 1, unknown: 0, unresolved: 2 },
+    counts: { total: 7, pending: 0, running: 1, cancelling: 0, completed: 2, failed: 3, cancelled: 1, unknown: 0, unresolved: 2 },
     byType: { session_commit: 4, content_write: 2 },
     latestAt: '2026-01-01T00:00:00Z',
     recent: [
@@ -86,6 +86,7 @@ export const status = {
         durationSeconds: 312,
         error: 'Response was cut off by the output-token budget',
         cause: 'budget',
+        disposition: 'open',
       },
       {
         taskId: 'demo-task-0004',
@@ -98,6 +99,20 @@ export const status = {
         durationSeconds: 18,
         error: 'embedding service unavailable',
         cause: 'timeout',
+        disposition: 'open',
+      },
+      {
+        taskId: 'demo-task-0005',
+        type: 'session_commit',
+        status: 'failed',
+        stage: 'failed',
+        resourceId: 'demo-session-0005',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+        durationSeconds: 205,
+        error: 'historical quota failure',
+        cause: 'auth',
+        disposition: 'covered',
       },
     ],
   },

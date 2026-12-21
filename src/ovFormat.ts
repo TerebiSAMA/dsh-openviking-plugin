@@ -101,6 +101,32 @@ export function pickError(input: { actionError?: string; pollError?: string; las
   return ''
 }
 
+/**
+ * 界面告警只统计仍待处理的失败任务。
+ *
+ * `failed` 是服务端任务审计里的历史原始记录，重试成功后旧记录不会被改写；
+ * `unresolved` 才是宿主对失败任务逐条判定后仍需处理的数目。旧版宿主不返回
+ * `unresolved` 时退回原始失败数，避免把未知状态误报成零。
+ */
+export function unresolvedFailureCount(counts: { failed?: number; unresolved?: number | null } | null | undefined): number {
+  const raw = counts?.unresolved
+  if (raw !== undefined && raw !== null && Number.isFinite(Number(raw))) return Math.max(0, Number(raw))
+  const failed = Number(counts?.failed ?? 0)
+  return Number.isFinite(failed) ? Math.max(0, failed) : 0
+}
+
+/** 失败任务逐条处置结果对应的文案键。 */
+export function taskDispositionLabel(disposition: string | undefined, t: OvTranslate): string {
+  switch (disposition) {
+    case 'covered':
+      return t('taskCovered')
+    case 'empty':
+      return t('taskNoPending')
+    default:
+      return t('taskUnresolved')
+  }
+}
+
 /** 流水线上的一步。 */
 export type OvFlowStep = 'extract' | 'embed' | 'write'
 

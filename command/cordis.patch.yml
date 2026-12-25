@@ -1,0 +1,7 @@
+- insert:
+    # 宿主半：在 `ctx.commands` 上注册 `/ov`。
+    # 会话删除复用 `@michengai/dsh-archive-manager` 打到 `workspaceRegistry` 上的
+    # `deleteSession()`，所以那个插件必须启用（未启用时命令只上传、不删除，并记 warn）。
+    - id: ov-command
+      name: '@local/dsh-ov-command'
+      config: {}

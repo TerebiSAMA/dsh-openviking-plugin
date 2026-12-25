@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenViking Upload Command",
+    "description": "Adds the /ov slash command: uploads the current session to OpenViking as an archive, then deletes the local session. Use /ov keep to upload without deleting. Requires a reachable OpenViking service and the archive manager plugin for the delete step.",
+    "detail": "docs/DETAIL.md"
+  }
+}

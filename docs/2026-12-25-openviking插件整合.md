@@ -10,7 +10,7 @@
 把本地自维护的 `dsh-openviking-settings` 与 `dsh-ov-command` 合并为单一插件包 `@openviking/dsh-plugin`（0.3.0），替换本机 DSH desktop profile 的两个旧安装，保留备份可回退；发布到新的私有 GitHub 仓库 `TerebiSAMA/dsh-openviking-plugin` 并保留两套旧提交历史；官方 `@openviking/dsh-memory-plugin` 与其他第三方插件不动；按用户要求处理两个旧仓库。
 
 ## 当前状态
-进行中：单包构建与本机 profile 迁移已完成，新私有仓库尚未创建与推送，两个旧仓库尚未删除。当前 DSH 进程尚未重启，运行态加载新包需在 DSH 重启后验证。
+基本完成：单包构建、本机 profile 迁移、新私有仓库全量历史推送与两个旧仓库删除均已完成并校验；仅剩重启 DSH 验证运行态。
 
 ## 环境与前置条件
 - 整合工作树：`<本地工作树>`（双父合并提交 `0739fd2`，保留设置仓库 `31dbcd8` 与命令仓库 `21ba64d` 两条完整历史）。
@@ -29,6 +29,10 @@
 - 修改 desktop profile：`dependencies` 与 `bundles` 移除 `@local/dsh-ov-command`、`@openviking/dsh-openviking-settings`，加入 `"@openviking/dsh-plugin": "link:<本地工作树>"`；同步 `pnpm-lock.yaml`；`node_modules` 中 `@openviking\dsh-plugin` junction 指向统一仓库，旧设置 junction 已删除、旧命令目录已移出备份。
 - `plugin_manager list_bundles` 验证：总数 40→39，`@openviking/dsh-plugin` 0.3.0 为 `enabled=true, installed=true`，单插件行 `openviking-settings`；两个旧 bundle 消失，`@openviking/dsh-memory-plugin` 1.0.12 保持启用。
 - 凭据扫描：工作树与全量提交历史均无 token 模式命中。
+- 统一仓库提交 `2afcece`（20 文件，8314 insertions），共 11 个提交，父链 `31dbcd8`（设置 8 提交）与 `21ba64d`（命令 1 提交）经 `0739fd2` 双父合并完整保留；根 `package.json` 指向 `TerebiSAMA/dsh-openviking-plugin`。
+- 通过 GitHub API 创建私有仓库 `TerebiSAMA/dsh-openviking-plugin`（private=true，main），并以 `<临时上传脚本>` 经 Git Data API 上传全量历史（token 仅当次读取，不打印、不入库）：11/11 提交 SHA 本地与远端一致、tree 一致、mismatches=0；远端 HEAD = 本地 HEAD = `2afcece054671d74c87a133ec77d943a2d4742e3`（blobs=116，trees=11）。
+- 关键排障：空仓库首次 `POST /git/blobs` 返回 HTTP 409（Git Repository is empty），先以 Contents API 建一次性 `.bootstrap` 空提交初始化再更新 ref；PowerShell 5.1 `[regex]::Split($raw, '\r?\n\r?\n', 2)` 实际命中 `(input, pattern, RegexOptions)` 重载导致提交正文截断、commit SHA 不一致，改为定位 `\n\n` 取子串后全部 SHA 复现；脚本改用 `$PSScriptRoot` 推导中文路径以规避 PS5.1 ANSI 读取 UTF-8 脚本的路径乱码。
+- 按用户“把原本的删掉”经 GitHub API 删除 `TerebiSAMA/dsh-openviking-settings` 与 `TerebiSAMA/dsh-ov-command`；`/user/repos?affiliation=owner` 复核共 12 个仓库，两旧仓已不存在，`TerebiSAMA/dsh-openviking-plugin` 为 private、未归档，HEAD 仍为 `2afcece054671d74c87a133ec77d943a2d4742e3`。
 
 ## 项目拐点
 - **16:34 用户收紧范围**：“本地的一套打包上去，把原本的删掉”。停止新增统一入口抽象和实例隔离，不再把旧生产连通性当发布前置；直接打包现有工作插件，部署时备份并移走旧安装。
@@ -37,14 +41,15 @@
 - 旧仓库最终处理按用户原话执行“删掉”：待新私有仓库推送、历史和包内容验证通过后删除 `TerebiSAMA/dsh-openviking-settings` 与 `TerebiSAMA/dsh-ov-command`；此前“归档保留远端”的写法作废（本地来源仓库与历史仍在，新仓库含双父历史）。
 
 ## 未闭环 / 待办
-- 提交统一仓库工作树，创建私有仓库 `TerebiSAMA/dsh-openviking-plugin` 并推送，验证远端分支、提交历史与包内容。
-- 推送验证通过后删除两个旧私有仓库；若删除 API 权限不足，报告原因并改为归档，不强行绕过。
 - 重启本机 DSH 后验证新包运行态（设置页、`/ov` 按钮、任务中心与命令），若异常按 `<本地备份目录>` 回滚。
 - 更新 OpenViking 笔记同步主文档状态。
+- 可选清理临时上传脚本 `<临时上传脚本>`。
 
 ## 下一步
-提交并推送统一仓库到 `TerebiSAMA/dsh-openviking-plugin`，确认远端含双父历史与 0.3.0 单包文件；随后按用户要求删除两个旧仓库，并提示用户重启 DSH 完成运行态验证。
+提示用户重启 DSH 完成运行态验证；异常时按备份回滚。
 
 ## 变更记录
 - 2026-12-25 16:34：按用户收紧范围建立主文档，记录盘点与拐点。
 - 2026-12-25 17:30：同步单包构建、7 套检查、tarball、DSH profile 备份迁移与 `plugin_manager` 验证结果；明确旧远端仓库按“删掉”处理。
+- 2026-12-25 17:41：同步全量历史 API 推送与 11/11 commit SHA 校验结果；记录空仓库 409 与 PowerShell 正则重载两处排障结论。
+- 2026-12-25 17:42：同步两个旧仓库删除与仓库列表复核结果。

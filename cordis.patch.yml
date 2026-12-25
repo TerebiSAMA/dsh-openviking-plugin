@@ -1,0 +1,3 @@
+- insert:
+    - id: openviking-settings
+      name: '@openviking/dsh-plugin'

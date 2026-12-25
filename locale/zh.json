@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenViking",
+    "description": "设置 OpenViking 服务、查看健康与任务并修复失败任务；在会话里同步、压缩并同步，或用 /ov 上传后清理。"
+  }
+}

@@ -1,5 +1,5 @@
 import * as React from 'react'
-const settingsInject = ["@deepseek-ai/dsh-client-locale","@deepseek-ai/dsh-client-connection","@deepseek-ai/dsh-client-ui-conversation","@deepseek-ai/dsh-client-ui-renderer","@deepseek-ai/dsh-client-ui-sidebar","@deepseek-ai/dsh-client-ui-sidebar-right","@deepseek-ai/dsh-client-ui-layout","@deepseek-ai/dsh-client-ui-session"];
+const settingsInject = ["slots", "locale", "connection", "uiSession", "sidebarRightTabs", "sidebarRight", "layout"];
 /**
  * OpenViking 状态页，浏览器半。
  *
@@ -1784,5 +1784,5 @@ const h = React.createElement;
 return plugin;
 })();
 
-export const inject = [...new Set([...settingsInject, "slots"])];
+export const inject = [...new Set(settingsInject)];
 export function apply(ctx) { applySettings(ctx); commandPlugin.apply(ctx); }

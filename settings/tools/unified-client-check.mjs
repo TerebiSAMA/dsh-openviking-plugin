@@ -11,9 +11,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const source = readFileSync(join(root, 'client.js'), 'utf8')
 const env = await createEnvironment() // global jsdom + real React baseline
 vm.runInThisContext(source.replace('load({', 'load({ id: "@openviking/dsh-plugin", '), { filename: join(root, 'client.js') })
-// esbuild also hoists optional peer service identifiers; Cordis ignores services not
-// declared by a client, while the settings entry still injects the same service set.
-assert(env.module.exports.inject.includes('slots'))
+// Cordis inject takes service names, not npm module IDs; a wrong list silently
+// blocks the entire client plugin from activating (both settings and /ov button).
+assert.deepEqual(env.module.exports.inject, [
+  'slots', 'locale', 'connection', 'uiSession', 'sidebarRightTabs', 'sidebarRight', 'layout',
+])
 env.module.exports.apply(env.ctx)
 assert(env.injected.includes('conversation.input.left'), 'command slot must be injected')
 for (const slot of ['settings.section', 'settings.section.icon']) assert(env.injected.includes(slot), `settings slot must be injected: ${slot}`)

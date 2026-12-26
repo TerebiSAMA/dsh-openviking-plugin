@@ -10,7 +10,7 @@
 把本地自维护的 `dsh-openviking-settings` 与 `dsh-ov-command` 合并为单一插件包 `@openviking/dsh-plugin`（0.3.0），替换本机 DSH desktop profile 的两个旧安装，保留备份可回退；发布到新的私有 GitHub 仓库 `TerebiSAMA/dsh-openviking-plugin` 并保留两套旧提交历史；官方 `@openviking/dsh-memory-plugin` 与其他第三方插件不动；按用户要求处理两个旧仓库。
 
 ## 当前状态
-基本完成：单包构建、本机 profile 迁移、新私有仓库全量历史推送与两个旧仓库删除均已完成并校验；仅剩重启 DSH 验证运行态。
+发现并定位运行态缺陷：单包构建、本机 profile 迁移、新私有仓库全量历史推送与两个旧仓库删除均已完成；但 2026-12-26 用户反馈「对话框下面那个 ov 的按钮没了」，经排查确认统一 `client.js` 的 Cordis `inject` 误填了 npm 模块 ID，导致整个客户端 half 永不激活（设置页与 `/ov` 按钮同时消失）。正在修复并重建 bundle。
 
 ## 环境与前置条件
 - 整合工作树：`<本地工作树>`（双父合并提交 `0739fd2`，保留设置仓库 `31dbcd8` 与命令仓库 `21ba64d` 两条完整历史）。
@@ -41,15 +41,17 @@
 - 旧仓库最终处理按用户原话执行“删掉”：待新私有仓库推送、历史和包内容验证通过后删除 `TerebiSAMA/dsh-openviking-settings` 与 `TerebiSAMA/dsh-ov-command`；此前“归档保留远端”的写法作废（本地来源仓库与历史仍在，新仓库含双父历史）。
 
 ## 未闭环 / 待办
-- 重启本机 DSH 后验证新包运行态（设置页、`/ov` 按钮、任务中心与命令），若异常按 `<本地备份目录>` 回滚。
+- 修正 `settings/tools/build-client.mjs` 第 62 行与 `settings/src/host-entry.js` 第 2/1787 行的 `inject`（Cordis 服务名，不是 npm 模块 ID），重建根 `client.js` 并跑离线检查。
+- 重启本机 DSH 后验证新包运行态（设置页、`/ov` 按钮、任务中心与命令），若异常按 `<本地备份目录>` 回滚；将修复提交推送到 `TerebiSAMA/dsh-openviking-plugin`。
 - 更新 OpenViking 笔记同步主文档状态。
 - 可选清理临时上传脚本 `<临时上传脚本>`。
 
 ## 下一步
-提示用户重启 DSH 完成运行态验证；异常时按备份回滚。
+按上述根因修复构建脚本并重建 `client.js`，离线检查通过后重启 DSH 完成运行态验证；异常时按备份回滚。
 
 ## 变更记录
 - 2026-12-25 16:34：按用户收紧范围建立主文档，记录盘点与拐点。
 - 2026-12-25 17:30：同步单包构建、7 套检查、tarball、DSH profile 备份迁移与 `plugin_manager` 验证结果；明确旧远端仓库按“删掉”处理。
 - 2026-12-25 17:41：同步全量历史 API 推送与 11/11 commit SHA 校验结果；记录空仓库 409 与 PowerShell 正则重载两处排障结论。
 - 2026-12-25 17:42：同步两个旧仓库删除与仓库列表复核结果。
+- 2026-12-26 17:20：记录用户反馈的 `/ov` 按钮消失缺陷与根因（Cordis `inject` 填了 npm 模块 ID 而非服务名），更新状态、待办与下一步。

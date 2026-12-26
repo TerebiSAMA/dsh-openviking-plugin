@@ -59,7 +59,8 @@ const merged = await build({
       "import * as React from 'react'",
       hostSource,
       commandSource,
-      'export const inject = [...new Set([...settingsInject, "ui-conversation", "slots"])]',
+      // Cordis inject takes service names, not npm module IDs (those belong in dsh.client.inject).
+      'export const inject = ["slots", "locale", "connection", "uiSession", "sidebarRightTabs", "sidebarRight", "layout"]',
       'export function apply(ctx) { applySettings(ctx); applyCommand(ctx) }',
     ].join('\n'),
     resolveDir: join(root, 'src'),

@@ -2847,7 +2847,7 @@ window.__ModuleLoader__.load({ id: "@openviking/dsh-plugin", factory: (require) 
     
     // ../openviking-dsh-plugin/settings/src/host-entry.js
     var import_jsx_runtime2 = require("react/jsx-runtime");
-    var settingsInject = ["@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-connection", "@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-ui-renderer", "@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-sidebar-right", "@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-ui-session"];
+    var settingsInject = ["slots", "locale", "connection", "uiSession", "sidebarRightTabs", "sidebarRight", "layout"];
     var NS = "settings.openviking";
     var REPAIR_ENDPOINT = "openviking/tasks/repair";
     var SYNC_ENDPOINT = "openviking/session";
@@ -4063,7 +4063,7 @@ window.__ModuleLoader__.load({ id: "@openviking/dsh-plugin", factory: (require) 
       return plugin;
       return plugin;
     })();
-    var inject = [.../* @__PURE__ */ new Set([...settingsInject, "slots"])];
+    var inject = [.../* @__PURE__ */ new Set(settingsInject)];
     function apply(ctx) {
       applySettings(ctx);
       commandPlugin.apply(ctx);
